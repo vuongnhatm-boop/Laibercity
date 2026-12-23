@@ -4826,6 +4826,24 @@ React keys must be passed directly to JSX without using spread:
 </script>
 
 <style>
+#tpMenuBtn{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:63;
+ display:none;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;
+ border:1px solid rgba(255,255,255,.45);background:rgba(16,24,36,.78);color:#fff;
+ font-size:19px;font-weight:900;cursor:pointer;backdrop-filter:blur(4px);
+ box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.tpClean:not(.tpMenuOpen) header{display:none!important}
+body.tpClean:not(.tpMenuOpen) .tpDock{display:none!important}
+body.tpMenuOpen #tpControls,body.tpMenuOpen #tpPrompt{display:none!important}
+.tpBanner{transition:opacity .6s}
+body.tpBannerHide .tpBanner{opacity:0!important;pointer-events:none!important}
+@media (max-width:640px){
+ .tpBanner{top:calc(64px + env(safe-area-inset-top,0px))!important;max-width:88vw;
+  font-size:11px!important;line-height:1.45;text-align:center}
+ #tpJoy{width:112px;height:112px;left:14px}
+ #tpJump{width:64px;height:64px;right:14px}
+ #tpRun{width:54px;height:54px;right:88px;bottom:calc(96px + env(safe-area-inset-bottom))}
+ #tpPrompt{bottom:calc(150px + env(safe-area-inset-bottom));font-size:13px;padding:10px 14px}
+}
 #tpPrompt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(162px + env(safe-area-inset-bottom));z-index:61;display:none;max-width:92vw;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:11px 16px;background:rgba(10,60,66,.92);color:#eafffb;font:700 13.5px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;text-align:center}
 #tpPlay{position:fixed;right:14px;bottom:86px;z-index:60;border:0;border-radius:999px;
  padding:13px 18px;background:#0e7c86;color:#fff;font:700 15px system-ui,sans-serif;
@@ -4845,7 +4863,8 @@ React keys must be passed directly to JSX without using spread:
 .tpBtn.on{background:#d63a2f}
 @media (min-width:900px){#tpJoy{width:104px;height:104px;opacity:.75}.tpBtn{opacity:.8}}
 </style>
-<a href="index.html" style="position:fixed;left:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:60;padding:10px 14px;border-radius:999px;background:rgba(16,24,36,.85);color:#ffe9c9;font:700 13px system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.35)">← Về Laibercity</a>
+<a href="index.html" style="position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;padding:9px 12px;border-radius:999px;background:rgba(16,24,36,.85);color:#ffe9c9;font:700 12.5px system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.35)">← Về Laibercity</a>
+<button id="tpMenuBtn" type="button" aria-label="Mở menu">☰</button>
 <button id="tpPrompt" type="button"></button>
 <button id="tpPlay" type="button">🎮 Chơi góc nhìn thứ ba</button>
 <div id="tpControls">
@@ -4858,7 +4877,28 @@ React keys must be passed directly to JSX without using spread:
  window.__tpJoy={x:0,y:0};window.__tpJump=false;window.__tpRun=false;window.__tpDist=7.5;
  var play=document.getElementById('tpPlay'),controls=document.getElementById('tpControls');
  function inMode(){return document.body.innerText.indexOf('Chế độ góc nhìn thứ ba')>=0}
+ var menuBtn=document.getElementById('tpMenuBtn'),bannerEl=null,bannerStart=0;
+ menuBtn.addEventListener('click',function(){
+  var open=document.body.classList.toggle('tpMenuOpen');
+  menuBtn.textContent=open?'✕':'☰';});
  function sync(){var on=inMode();play.style.display=on?'none':'block';
+  document.body.classList.toggle('tpClean',on);
+  if(!on){document.body.classList.remove('tpMenuOpen');menuBtn.textContent='☰';bannerStart=0;
+   document.body.classList.remove('tpBannerHide');}
+  menuBtn.style.display=on?'flex':'none';
+  var dockBtn=document.querySelector('button[aria-label="Hiện thanh điều khiển"],button[aria-label="Ẩn thanh điều khiển"]');
+  if(dockBtn&&dockBtn.parentElement)dockBtn.parentElement.classList.add('tpDock');
+  if(on){
+   if(!bannerStart)bannerStart=Date.now();
+   if(!bannerEl||!bannerEl.isConnected){
+    bannerEl=null;
+    var divs=document.querySelectorAll('div');
+    for(var i=0;i<divs.length;i++){
+     if(divs[i].textContent.indexOf('Chế độ góc nhìn thứ ba:')===0&&
+        String(divs[i].className).indexOf('fixed')>=0){bannerEl=divs[i];break;}}
+    if(bannerEl)bannerEl.classList.add('tpBanner');}
+   document.body.classList.toggle('tpBannerHide',Date.now()-bannerStart>6000);
+  }
   controls.style.display=on?'block':'none';if(!on){window.__tpJoy.x=0;window.__tpJoy.y=0;
   window.__tpJump=false;window.__tpRun=false;}}
  var promptBtn=document.getElementById('tpPrompt');promptBtn.addEventListener('click',function(){window.__tpInteract=true;});function syncPrompt(){var tx=window.__tpPrompt||'';promptBtn.textContent=tx;promptBtn.style.display=(tx&&inMode())?'block':'none';}function hideDownload(){document.querySelectorAll('button').forEach(function(b){var tx=b.textContent.trim(),al=b.getAttribute('aria-label')||'';if(tx==='Tải full HTML'||tx==='Đã tải HTML'||al.indexOf('Tải full HTML')===0)b.style.display='none';});}var autoTries=0,autoDone=false;function autoEnter(){if(autoDone)return;if(inMode()){autoDone=true;return;}if(++autoTries>80){autoDone=true;return;}var btns=document.querySelectorAll('button'),explore=null,mode=null;for(var i=0;i<btns.length;i++){var tx=btns[i].textContent.trim();if(tx==='KHÁM PHÁ KHUÔN VIÊN')explore=btns[i];if(tx==='Góc nhìn thứ ba')mode=btns[i];}if(explore&&explore.getClientRects().length){explore.click();return;}if(mode)mode.click();}setInterval(function(){sync();syncPrompt();hideDownload();},250);setInterval(autoEnter,350);sync();hideDownload();autoEnter();

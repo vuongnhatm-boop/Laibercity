@@ -5491,5 +5491,39 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  });
 })();
 </script>
+<script>
+/* Laiber Christmas snow — lightweight overlay, never blocks buttons */
+(function(){
+ if(window.__laiberSnow)return; window.__laiberSnow=true;
+ var c=document.createElement('canvas'); c.id='laiberSnow';
+ c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9990;';
+ document.body.appendChild(c);
+ var x=c.getContext('2d'),W=0,H=0,flakes=[],raf=0,last=0;
+ function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,1.5);
+  W=window.innerWidth; H=window.innerHeight;
+  c.width=Math.floor(W*dpr); c.height=Math.floor(H*dpr);
+  x.setTransform(dpr,0,0,dpr,0,0);
+  var n=Math.max(35,Math.min(W<700?55:110,Math.floor(W/12)));
+  flakes=[];
+  for(var i=0;i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,s:18+Math.random()*38,ph:Math.random()*6.28,sw:8+Math.random()*22,o:.35+Math.random()*.6});
+ }
+ function frame(t){
+  raf=requestAnimationFrame(frame);
+  if(document.hidden)return;
+  var dt=Math.min(.05,(t-last)/1000||.016); last=t;
+  x.clearRect(0,0,W,H); x.fillStyle='#fff';
+  for(var i=0;i<flakes.length;i++){var f=flakes[i];
+   f.y+=f.s*dt; f.ph+=dt*1.4; f.x+=Math.sin(f.ph)*f.sw*dt;
+   if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}
+   if(f.x>W+4)f.x=-4; if(f.x<-4)f.x=W+4;
+   x.globalAlpha=f.o; x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fill();
+  }
+  x.globalAlpha=1;
+ }
+ resize(); window.addEventListener('resize',resize);
+ raf=requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>

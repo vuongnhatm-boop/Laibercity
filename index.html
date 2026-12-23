@@ -102,6 +102,81 @@ canvas.webgl{display:block;width:100%;height:100%}
 .hudbtn:active{background:rgba(255,150,60,.75)}
 #musicBtn{top:calc(132px + env(safe-area-inset-top,0px))}
 #charBtn{top:calc(174px + env(safe-area-inset-top,0px))}
+#shopBtn{top:calc(216px + env(safe-area-inset-top,0px));background:rgba(150,64,10,.72);border-color:rgba(255,205,140,.75)}
+/* customer speech bubbles */
+#bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:7}
+.bubble{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:rgba(255,250,240,.96);color:#33241a;
+ font-size:12.5px;font-weight:800;line-height:1.25;padding:6px 10px;border-radius:12px;white-space:nowrap;
+ box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:0;transition:opacity .18s;will-change:left,top}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+ border:7px solid transparent;border-top-color:rgba(255,250,240,.96);border-bottom:none}
+.bubble.money{background:#1d7a3a;color:#eaffef}.bubble.money::after{border-top-color:#1d7a3a}
+.bubble.bad{background:#f6d9d2;color:#7a2c1e}.bubble.bad::after{border-top-color:#f6d9d2}
+/* shop panel (same shell language as the character creator) */
+#shopUI{position:fixed;inset:0;z-index:12;display:none;pointer-events:none}
+#shopPanel{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));bottom:calc(14px + var(--bottom-padding,0px));
+ width:min(380px,94vw);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;pointer-events:auto;
+ background:rgba(18,12,24,.88);border:1px solid rgba(255,196,130,.5);border-radius:18px;padding:16px;
+ backdrop-filter:blur(10px);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#shopPanel h2{margin:0 34px 2px 0;font-size:22px;font-weight:900}
+#shopPanel .hint{font-size:12px;color:#ffd9ae;margin-bottom:8px;line-height:1.45}
+#shopPanel label{display:block;font-size:11px;letter-spacing:.14em;font-weight:800;color:#ffb36b;margin:14px 0 6px}
+#shopClose{position:sticky;top:0;float:right;width:36px;height:36px;border-radius:50%;cursor:pointer;z-index:2;
+ border:1px solid rgba(255,196,130,.5);background:rgba(40,26,34,.92);color:#ffe9c9;font-size:16px;font-weight:900}
+.shopMoney{font-size:13px;font-weight:800;color:#8dff9a;margin:4px 0 2px}
+.locBtn{display:flex;width:100%;text-align:left;gap:8px;align-items:center;cursor:pointer;margin:0 0 6px;
+ border:1px solid rgba(255,196,130,.32);background:rgba(255,255,255,.06);color:#ffe9d2;border-radius:12px;padding:9px 11px}
+.locBtn.sel{border-color:#ffc46b;background:rgba(255,150,60,.22)}
+.locBtn .ln{flex:1;min-width:0}.locBtn .ln b{display:block;font-size:13.5px}
+.locBtn .ln span{display:block;font-size:11px;color:#ffd9ae;line-height:1.35}
+.locBtn .lr{text-align:right;font-size:11.5px;font-weight:800;color:#ffd76b;white-space:nowrap}
+.locBtn .lr span{display:block;color:#ffe9c9;font-weight:700}
+.typeGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.typeBtn{cursor:pointer;text-align:left;border:1px solid rgba(255,196,130,.32);background:rgba(255,255,255,.06);
+ color:#ffe9d2;border-radius:12px;padding:10px 11px}
+.typeBtn.sel{border-color:#ffc46b;background:rgba(255,150,60,.22)}
+.typeBtn b{display:block;font-size:14.5px;margin-bottom:3px}
+.typeBtn span{display:block;font-size:11px;line-height:1.45;color:#ffd9ae}
+.typeBtn .tp{color:#ffd76b;font-weight:800;font-size:12px}
+#shopName{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,196,130,.45);
+ background:rgba(255,255,255,.08);color:#fff;font-size:16px;font-weight:700;outline:none}
+.shopTotal{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px;
+ border-top:1px dashed rgba(255,196,130,.4);padding-top:10px;font-size:13px;font-weight:700;color:#ffd9ae}
+.shopTotal b{font-size:19px;color:#ffd76b}
+.shopTotal .lack{color:#ff8a7a;font-size:12px}
+#shopOpenBtn{width:100%}
+#shopOpenBtn:disabled{opacity:.5}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.shopStat{background:rgba(255,255,255,.07);border:1px solid rgba(255,196,130,.28);border-radius:12px;padding:8px 11px}
+.shopStat .k{font-size:9.5px;letter-spacing:.14em;color:#ffc98f;font-weight:800}
+.shopStat .v{font-size:16.5px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.25}
+.shopStat .v.green{color:#8dff9a}.shopStat .v.warn{color:#ff8a7a}
+.stockBar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
+.stockBar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3c,#ffc46b);border-radius:99px;transition:width .3s}
+.priceRow{display:flex;align-items:center;gap:10px}
+.stepBtn{cursor:pointer;width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,196,130,.5);
+ background:rgba(255,255,255,.1);color:#ffe9c9;font-size:22px;font-weight:900;flex:none}
+.stepBtn:active{background:rgba(255,150,60,.7)}
+.priceVal{flex:1;text-align:center}
+.priceVal b{font-size:21px;color:#ffd76b;font-variant-numeric:tabular-nums}
+.priceVal span{display:block;font-size:11px;color:#ffd9ae}
+.shopBtnRow{display:flex;gap:7px;flex-wrap:wrap}
+.shopAct{cursor:pointer;flex:1;min-width:130px;border-radius:12px;padding:12px 10px;font-size:13.5px;font-weight:900;
+ color:#2a1400;background:linear-gradient(180deg,#ffc46b,#ff8a3c);border:none;min-height:48px}
+.shopAct:disabled{opacity:.45}
+.shopAct.ghost{color:#ffe9c9;background:rgba(255,255,255,.1);border:1px solid rgba(255,196,130,.45)}
+.shopAct.danger{color:#ffd9d2;background:rgba(160,40,30,.55);border:1px solid rgba(255,150,130,.5)}
+.upRow{display:flex;align-items:center;gap:9px;border:1px solid rgba(255,196,130,.28);background:rgba(255,255,255,.05);
+ border-radius:12px;padding:9px 11px;margin-bottom:7px}
+.upRow .un{flex:1;min-width:0}.upRow .un b{display:block;font-size:13.5px}
+.upRow .un span{display:block;font-size:11px;color:#ffd9ae;line-height:1.4}
+.upBuy{cursor:pointer;flex:none;border:none;border-radius:10px;padding:10px 13px;font-size:12.5px;font-weight:900;
+ color:#2a1400;background:linear-gradient(180deg,#ffc46b,#ff8a3c);min-height:44px}
+.upBuy:disabled{opacity:.45}
+.upOwned{flex:none;font-size:12px;font-weight:900;color:#8dff9a;padding:0 6px}
+@media (max-width:640px){
+ #shopPanel{left:8px;right:8px;width:auto;top:auto;max-height:64dvh}
+}
 #dialogue{position:absolute;left:50%;bottom:calc(26px + var(--bottom-padding,0px));transform:translateX(-50%);width:min(560px,94vw);padding:14px 16px;display:none;pointer-events:auto;z-index:8}
 #dialogue .who{font-size:12px;letter-spacing:.14em;color:#ffd76b;font-weight:900}
 #dialogue .line{font-size:15.5px;line-height:1.5;margin:5px 0 10px;color:#fff4e2}
@@ -177,6 +252,8 @@ canvas.webgl{display:block;width:100%;height:100%}
   <div id="namePlate" class="plate"></div>
   <button class="hudbtn" id="musicBtn">Nhạc: Bật</button>
   <button class="hudbtn" id="charBtn">Nhân vật</button>
+  <button class="hudbtn" id="shopBtn">Mở hàng quán</button>
+  <div id="bubbles"></div>
   <div id="dialogue" class="plate">
     <div class="who" id="dlgWho"></div>
     <div class="line" id="dlgLine"></div>
@@ -197,10 +274,10 @@ canvas.webgl{display:block;width:100%;height:100%}
   <div class="card">
     <div class="kick">THẾ GIỚI MỞ · HOÀNG HÔN</div>
     <h1>THÀNH PHỐ <span>VIỆT NAM</span></h1>
-    <p>Chiều buông trên phố: mùi phở, dây điện chằng chịt, xe máy len lỏi, đèn lồng chợ đêm bắt đầu sáng. Khám phá chợ trung tâm, phố đi bộ, công viên Hồ Sen và bến sông — giao hàng, chở khách, đua checkpoint trước khi mặt trời lặn.</p>
+    <p>Chiều buông trên phố: mùi phở, dây điện chằng chịt, xe máy len lỏi, đèn lồng chợ đêm bắt đầu sáng. Khám phá chợ trung tâm, phố đi bộ, công viên Hồ Sen và bến sông — giao hàng, chở khách, đua checkpoint trước khi mặt trời lặn. Kiếm đủ tiền thì mở hàng quán riêng, người dân trong phố sẽ ghé mua.</p>
     <div class="controls">
       <span><b>WASD</b> đi / lái</span><span><b>Shift</b> chạy</span><span><b>E</b> lên–xuống xe · nói chuyện</span>
-      <span><b>Space</b> phanh tay drift</span><span><b>F</b> còi</span><span><b>B</b> mua nâng cấp</span><span><b>Chuột / vuốt</b> xoay camera</span>
+      <span><b>Space</b> phanh tay drift</span><span><b>F</b> còi</span><span><b>B</b> mua nâng cấp</span><span><b>Q</b> mở hàng quán</span><span><b>Chuột / vuốt</b> xoay camera</span>
     </div>
     <div class="btnrow">
       <button class="ghostbtn" id="designBtn" disabled>Thiết kế nhân vật</button>
@@ -252,6 +329,12 @@ canvas.webgl{display:block;width:100%;height:100%}
       <button id="randomBtn">Ngẫu nhiên</button>
       <button class="bigbtn" id="creatorDone">Vào thành phố</button>
     </div>
+  </div>
+</div>
+<div id="shopUI">
+  <div id="shopPanel">
+    <button id="shopClose" aria-label="Đóng">✕</button>
+    <div id="shopContent"></div>
   </div>
 </div>
 <div id="err"></div>
@@ -1463,10 +1546,10 @@ function buildWorld(){
  }
  /* named neighbours you can talk to (side quests) + a few bystanders */
  var namedNPCs=[
-  {name:'Bà Tư bán phở',x:7.6,z:20.6,female:true,ry:-1.9,
+  {name:'Bà Tư bán phở',x:4.7,z:20.6,female:true,ry:-1.9,
    line:'Chiều nay quán đông quá cháu ơi. Cháu nhặt giúp bà 3 ly cà phê đá quanh phố, bà gửi 150.000₫ tiền công nhé?',
    idle:'Phở của bà là ngon nhất phố này đó cháu.'},
-  {name:'Chú Ba sửa xe',x:-13.5,z:26.5,female:false,ry:2.6,
+  {name:'Chú Ba sửa xe',x:-4.7,z:26.5,female:false,ry:2.6,
    line:'Xe chú đang chờ phụ tùng. Cháu mang giúp chú hộp đồ nghề ra bến sông cho anh Tuấn, chú gửi 200.000₫.',
    idle:'Xe máy mà kêu lạ là ghé chú, sửa nhanh lắm.'},
   {name:'Cô Lan',x:24.5,z:-13.5,female:true,ry:-0.6,
@@ -1781,8 +1864,9 @@ function completeMission(){
   return;}
  if(mission.type==='final'){
   money+=mission.reward;finished=true;successSound();
-  marker.visible=false;
-  el('endTxt').textContent='Bạn về tới cầu tàu đúng lúc mặt trời chạm mặt sông. Tổng tiền kiếm được buổi chiều nay: '+fmtMoney(money)+' · '+deliveries+' đơn giao thành công.';
+  marker.visible=false;closeShopPanel();
+  el('endTxt').textContent='Bạn về tới cầu tàu đúng lúc mặt trời chạm mặt sông. Tổng tiền kiếm được buổi chiều nay: '+fmtMoney(money)+' · '+deliveries+' đơn giao thành công.'
+   +(shop&&shop.revenue>0?' Quán '+shop.name+' bán được '+fmtMoney(shop.revenue)+' cho '+shop.customers+' khách.':'');
   el('endScreen').style.display='flex';el('hud').style.display='none';el('touch').style.display='none';
  }
 }
@@ -1869,6 +1953,762 @@ el('dlgAccept').addEventListener('click',function(){
  closeDialogue();refreshSideQuest();
 });
 
+/* ---------- hàng quán của người chơi ----------
+   Mở quán bằng tiền kiếm trong game: chọn mặt bằng trống, loại quán,
+   tên + màu biển hiệu/mái hiên/ô dù. NPC đi ngang sẽ ghé xếp hàng,
+   gọi món và trả tiền thật vào tài khoản. Người chơi nhập hàng,
+   chỉnh giá, nâng cấp bàn ghế / biển LED / thuê người phụ bán. */
+var SHOP_TYPES=[
+ {name:'Trà đá vỉa hè',short:'Trà Đá',item:'ly trà đá',unit:'ly',open:250000,cost:4000,price:12000,
+  desc:'Vốn ít nhất, khách ghé đều, lãi mỏng nhưng chắc.'},
+ {name:'Bánh mì',short:'Bánh Mì',item:'ổ bánh mì',unit:'ổ',open:450000,cost:10000,price:25000,
+  desc:'Sáng chiều đều đông, bán nhanh quay vòng vốn.'},
+ {name:'Cà phê',short:'Cà Phê',item:'ly cà phê sữa đá',unit:'ly',open:650000,cost:9000,price:30000,
+  desc:'Khách ngồi nhâm nhi, lãi mỗi ly tốt.'},
+ {name:'Phở',short:'Phở',item:'tô phở bò',unit:'tô',open:900000,cost:20000,price:50000,
+  desc:'Mở đắt nhất, lãi mỗi tô cao nhất phố.'}
+];
+var SHOP_PLOTS=[
+ {name:'Vỉa hè phố chính',x:6.6,z:12,ry:-Math.PI/2,rent:0,traffic:1.0,
+  note:'Ngay gần quán phở đầu phố, mặt bằng miễn phí để bắt đầu.'},
+ {name:'Cổng công viên Hồ Sen',x:68,z:47.6,ry:Math.PI,rent:100000,traffic:1.12,
+  note:'Khách đi dạo công viên, ngắm sen rồi ghé ăn uống.'},
+ {name:'Ngã tư sầm uất',x:46.6,z:-12,ry:-Math.PI/2,rent:150000,traffic:1.25,
+  note:'Hai trục đường giao nhau, người qua lại tấp nập.'},
+ {name:'Góc chợ Trung Tâm',x:-32.6,z:14,ry:-Math.PI/2,rent:200000,traffic:1.32,
+  note:'Sát chợ, khách đi chợ ghé mua liên tục.'},
+ {name:'Phố đi bộ',x:-60,z:-48.6,ry:0,rent:250000,traffic:1.42,
+  note:'Khu ăn chơi buổi chiều, đèn lồng sáng là rất đông.'},
+ {name:'Chợ đêm ven sông',x:17,z:94.6,ry:0,rent:300000,traffic:1.55,
+  note:'Đông nhất thành phố khi chợ đêm lên đèn.'}
+];
+var SHOP_COLORS=[
+ {hex:0xc62f22,css:'#c62f22'},{hex:0x1d7a5a,css:'#1d7a5a'},{hex:0x2456a8,css:'#2456a8'},
+ {hex:0xe8a020,css:'#e8a020'},{hex:0x7a2c6e,css:'#7a2c6e'},{hex:0xd4608c,css:'#d4608c'}
+];
+var SHOP_CAP=50,shop=null,shopPanelOpen=false,shopHintShown=false,sangConfirm=false;
+var shopDraft={plot:0,type:0,color:0,umbrella:true,name:''};
+var shopGhost=null,plotMarkers=[];
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function plotFront(plot,d){return {x:plot.x+Math.sin(plot.ry)*d,z:plot.z+Math.cos(plot.ry)*d};}
+function defaultShopName(typeIdx){
+ return SHOP_TYPES[typeIdx].short+(custom.name?' '+custom.name:' Của Tôi');}
+function shopQueueCap(){return shop?3+shop.tables:3;}
+function slotPos(i){
+ var p=shop.plot,d=1.95+i*1.18;
+ return {x:p.x+Math.sin(p.ry)*d,z:p.z+Math.cos(p.ry)*d};}
+function nearestPlot(){
+ if(shop||driving)return null;
+ var best=null,bestD=4.6;
+ SHOP_PLOTS.forEach(function(p,i){
+  var f=plotFront(p,1.4),d=Math.hypot(playerPos.x-f.x,playerPos.z-f.z);
+  if(d<bestD){bestD=d;best=i;}});
+ return best;}
+function nearOwnShop(){
+ if(!shop||driving)return false;
+ var f=plotFront(shop.plot,1.4);
+ return Math.hypot(playerPos.x-f.x,playerPos.z-f.z)<4.8;}
+function coinSound(){beep(1318,0.1,'sine',0.09);beep(1760,0.16,'sine',0.09,0.07);}
+
+/* empty-plot markers: "CHO THUÊ MẶT BẰNG" sign + pulsing ring */
+(function(){
+ var signTex=makeTex(320,160,function(g,w,h){
+  g.fillStyle='#fff3d9';g.fillRect(0,0,w,h);
+  g.strokeStyle='#c62f22';g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);
+  g.fillStyle='#c62f22';g.textAlign='center';g.textBaseline='middle';
+  g.font='900 44px "Segoe UI",Arial,sans-serif';g.fillText('CHO THUÊ',w/2,52);
+  g.font='900 40px "Segoe UI",Arial,sans-serif';g.fillText('MẶT BẰNG',w/2,106);});
+ SHOP_PLOTS.forEach(function(p,i){
+  var g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=p.ry;scene.add(g);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(2.7,0.09,10,44),
+   new THREE.MeshBasicMaterial({color:0xffa63c,transparent:true,opacity:0.75,depthWrite:false}));
+  ring.rotation.x=Math.PI/2;ring.position.set(0,0.1,0.5);g.add(ring);
+  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.3,8),
+   new THREE.MeshStandardMaterial({color:0x5a4a3a,roughness:.9}));
+  pole.position.set(2.15,1.15,1.15);pole.castShadow=true;g.add(pole);
+  var board=new THREE.Mesh(new THREE.BoxGeometry(1.95,0.98,0.08),
+   new THREE.MeshStandardMaterial({map:signTex,roughness:.7,emissive:0xffffff,emissiveMap:signTex,emissiveIntensity:.35}));
+  board.position.set(2.15,2.05,1.15);board.castShadow=true;g.add(board);
+  plotMarkers.push({group:g,ring:ring});
+ });
+})();
+function pulsePlotMarkers(t){
+ plotMarkers.forEach(function(m,i){
+  if(!m.group.visible)return;
+  var sel=shopPanelOpen&&!shop&&shopDraft.plot===i;
+  var s=(sel?1.22:1)+Math.sin(t*3+i*1.3)*0.05;
+  m.ring.scale.set(s,s,1);
+  m.ring.material.opacity=sel?0.95:0.62+Math.sin(t*3+i*1.3)*0.18;});
+}
+function refreshPlotMarkers(){
+ plotMarkers.forEach(function(m,i){m.group.visible=!shop;});
+}
+
+/* ----- stall mesh (procedural, Vietnamese street-stall style) ----- */
+function disposeGroup(g){
+ if(!g)return;
+ g.traverse(function(o){
+  if(o.geometry)o.geometry.dispose();
+  if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});
+ if(g.parent)g.parent.remove(g);
+}
+function buildStallMesh(p){
+ var type=SHOP_TYPES[p.type],col=SHOP_COLORS[p.color];
+ var g=new THREE.Group();
+ function mat(hex,rough,extra){var m=new THREE.MeshStandardMaterial({color:hex,roughness:rough===undefined?0.75:rough});
+  if(extra)for(var k in extra)m[k]=extra[k];return m;}
+ function add(mesh,x,y,z,rx,ry,rz){mesh.position.set(x,y,z);mesh.rotation.set(rx||0,ry||0,rz||0);
+  mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;}
+ var wood=mat(0x8a6a42,0.9),darkWood=mat(0x5f4630,0.9),metal=mat(0xc9d2d8,0.3,{metalness:0.75});
+ var mainMat=mat(col.hex,0.65);
+ /* floor mat + counter */
+ add(new THREE.Mesh(new THREE.BoxGeometry(5.4,0.07,4.4),mat(0x7a3a2c,0.95)),0,0.035,0.55);
+ add(new THREE.Mesh(new THREE.BoxGeometry(3.4,1.02,1.05),darkWood),0,0.51,0);
+ add(new THREE.Mesh(new THREE.BoxGeometry(3.44,0.74,0.07),mainMat),0,0.48,0.55);
+ add(new THREE.Mesh(new THREE.BoxGeometry(3.65,0.09,1.3),wood),0,1.07,0);
+ /* back shelf */
+ add(new THREE.Mesh(new THREE.BoxGeometry(3.4,0.08,0.55),wood),0,1.62,-0.8);
+ [-1.6,1.6].forEach(function(x){add(new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1.62,8),metal),x,0.81,-0.8);});
+ for(var bi=0;bi<5;bi++)
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.26,10),
+   mat([0xe84a6e,0x3a7bd5,0xffc93c,0x4caf7d,0xf2f2f2][bi],0.5)),-1.3+bi*0.62,1.79,-0.8);
+ /* poles + striped awning + valance */
+ [[-1.7,0.95],[1.7,0.95],[-1.7,-0.95],[1.7,-0.95]].forEach(function(pt){
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,2.95,8),metal),pt[0],1.48,pt[1]);});
+ var awnTex=makeTex(256,128,function(gg,w,h){
+  for(var sx=0;sx<8;sx++){gg.fillStyle=sx%2?col.css:'#fff3d9';gg.fillRect(sx*32,0,32,h);}
+  gg.fillStyle='rgba(60,30,10,.16)';gg.fillRect(0,h-16,w,16);},2,1);
+ var awn=add(new THREE.Mesh(new THREE.BoxGeometry(4.25,0.07,2.75),
+  new THREE.MeshStandardMaterial({map:awnTex,roughness:0.85,side:THREE.DoubleSide})),0,3.0,0.18,0.17);
+ add(new THREE.Mesh(new THREE.BoxGeometry(4.25,0.36,0.06),mainMat),0,2.74,1.5);
+ /* sign board with the shop name */
+ var signCanvas=document.createElement('canvas');signCanvas.width=640;signCanvas.height=160;
+ var signTex2=new THREE.CanvasTexture(signCanvas);signTex2.colorSpace=THREE.SRGBColorSpace;signTex2.anisotropy=4;
+ function drawSign(name){
+  var gg=signCanvas.getContext('2d'),w=640,h=160;
+  var grad=gg.createLinearGradient(0,0,0,h);grad.addColorStop(0,col.css);grad.addColorStop(1,'rgba(0,0,0,.42)');
+  gg.fillStyle=col.css;gg.fillRect(0,0,w,h);gg.fillStyle=grad;gg.fillRect(0,0,w,h);
+  gg.strokeStyle='rgba(255,243,217,.92)';gg.lineWidth=6;gg.strokeRect(9,9,w-18,h-18);
+  gg.fillStyle='#fff3d9';gg.textAlign='center';gg.textBaseline='middle';
+  gg.shadowColor='rgba(0,0,0,.5)';gg.shadowBlur=5;gg.shadowOffsetY=3;
+  var fs=62;gg.font='900 '+fs+'px "Segoe UI",Arial,sans-serif';
+  while(gg.measureText(name).width>w-56&&fs>26){fs-=4;gg.font='900 '+fs+'px "Segoe UI",Arial,sans-serif';}
+  gg.fillText(name,w/2,62);
+  gg.shadowBlur=0;gg.font='800 30px "Segoe UI",Arial,sans-serif';gg.fillStyle='rgba(255,243,217,.92)';
+  gg.fillText(type.name.toUpperCase()+' · MỜI VÀO',w/2,122);
+  signTex2.needsUpdate=true;}
+ drawSign(p.name);
+ var signMat=new THREE.MeshStandardMaterial({map:signTex2,roughness:0.55,emissive:0xffffff,
+  emissiveMap:signTex2,emissiveIntensity:p.led?1.45:0.55});
+ add(new THREE.Mesh(new THREE.BoxGeometry(3.9,0.98,0.13),signMat),0,3.62,0.72);
+ [-1.5,1.5].forEach(function(x){add(new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.75,8),metal),x,3.2,0.72);});
+ /* string lights along the awning front */
+ var lightsMat=new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xffa63c,
+  emissiveIntensity:p.led?2.6:1.5,roughness:0.4});
+ var bulbR=p.led?0.095:0.07;
+ for(var li=0;li<9;li++){
+  var bx=-1.9+li*0.475,by=2.52-Math.sin(li/8*Math.PI)*0.14;
+  var bulb=add(new THREE.Mesh(new THREE.SphereGeometry(bulbR,10,8),lightsMat),bx,by,1.56);
+  bulb.castShadow=false;}
+ if(p.led){
+  var neon=add(new THREE.Mesh(new THREE.BoxGeometry(4.3,0.07,0.07),
+   new THREE.MeshStandardMaterial({color:col.hex,emissive:col.hex,emissiveIntensity:2.4,roughness:0.4})),0,2.95,1.54);
+  neon.castShadow=false;}
+ /* menu board */
+ var menuCanvas=document.createElement('canvas');menuCanvas.width=280;menuCanvas.height=370;
+ var menuTex=new THREE.CanvasTexture(menuCanvas);menuTex.colorSpace=THREE.SRGBColorSpace;menuTex.anisotropy=4;
+ function drawMenu(price){
+  var gg=menuCanvas.getContext('2d'),w=280,h=370;
+  gg.fillStyle='#fff8ea';gg.fillRect(0,0,w,h);
+  gg.fillStyle=col.css;gg.fillRect(0,0,w,74);
+  gg.fillStyle='#fff3d9';gg.textAlign='center';gg.textBaseline='middle';
+  gg.font='900 36px "Segoe UI",Arial,sans-serif';gg.fillText('THỰC ĐƠN',w/2,38);
+  gg.fillStyle='#33241a';gg.font='800 31px "Segoe UI",Arial,sans-serif';
+  var item=type.item.charAt(0).toUpperCase()+type.item.slice(1);
+  gg.fillText(item,w/2,128);
+  gg.fillStyle=col.css;gg.font='900 52px "Segoe UI",Arial,sans-serif';
+  gg.fillText(fmtMoney(price),w/2,196);
+  gg.fillStyle='#7a5c42';gg.font='700 25px "Segoe UI",Arial,sans-serif';
+  gg.fillText('Ngon · Sạch · Rẻ',w/2,262);
+  gg.fillText('Mời vào!',w/2,304);
+  gg.strokeStyle=col.css;gg.lineWidth=8;gg.strokeRect(6,6,w-12,h-12);
+  menuTex.needsUpdate=true;}
+ drawMenu(p.price);
+ var menu=add(new THREE.Mesh(new THREE.BoxGeometry(0.92,1.22,0.07),
+  new THREE.MeshStandardMaterial({map:menuTex,roughness:0.7,emissive:0xffffff,emissiveMap:menuTex,emissiveIntensity:0.28})),
+  2.35,0.68,1.75,-0.1,-0.45);
+ add(new THREE.Mesh(new THREE.BoxGeometry(0.08,1.3,0.08),darkWood),2.62,0.6,1.5,0.22,-0.45);
+ /* type props on the counter */
+ if(p.type===3){ /* phở: big steaming pot + bowls */
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.33,0.46,20),metal),-1.05,1.35,0);
+  var lid=add(new THREE.Mesh(new THREE.SphereGeometry(0.35,20,12),metal),-1.05,1.58,0);lid.scale.y=0.42;
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),darkWood),-1.05,1.76,0);
+  for(var bw=0;bw<3;bw++)add(new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.09,0.1,14),mat(0xf2f2f2,0.4)),0.05+bw*0.34,1.17,0.28);
+  var herb=add(new THREE.Mesh(new THREE.SphereGeometry(0.24,14,10),mat(0x2e8b47,0.9)),0.95,1.2,-0.15);herb.scale.y=0.55;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.22,10),mat(0xc62f22,0.6)),1.45,1.23,0.25);
+ }else if(p.type===2){ /* cà phê: phin filters */
+  for(var pf=0;pf<3;pf++){
+   add(new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.085,0.13,14),mat(0xf2f2f2,0.4)),-0.9+pf*0.55,1.18,0.22);
+   add(new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.09,0.12,14),metal),-0.9+pf*0.55,1.31,0.22);
+   add(new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.03,14),metal),-0.9+pf*0.55,1.39,0.22);}
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.34,14),mat(0xe8e4da,0.5)),0.95,1.29,-0.1);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.55,0.3),mat(0x5a3820,0.85)),1.45,1.39,-0.15);
+ }else if(p.type===1){ /* bánh mì: glass case with baguettes */
+  var glass=add(new THREE.Mesh(new THREE.BoxGeometry(1.7,0.66,0.78),
+   new THREE.MeshStandardMaterial({color:0xbfe0f2,transparent:true,opacity:0.32,roughness:0.12,metalness:0.1})),-0.55,1.45,0);
+  glass.castShadow=false;
+  add(new THREE.Mesh(new THREE.BoxGeometry(1.78,0.07,0.86),metal),-0.55,1.8,0);
+  add(new THREE.Mesh(new THREE.BoxGeometry(1.78,0.07,0.86),metal),-0.55,1.12,0);
+  for(var bg=0;bg<4;bg++){
+   var bag=add(new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.42,4,10),mat(0xe0aa5e,0.85)),
+    -1.15+bg*0.4,1.32,0.05,0,0,Math.PI/2.25);
+   bag.scale.set(1,1,0.8);}
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.3,14),mat(0xc62f22,0.55)),1.15,1.27,0.1);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.26,14),mat(0x4caf7d,0.55)),1.5,1.25,-0.18);
+ }else{ /* trà đá: big tea jar + glasses */
+  var jar=add(new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.3,0.58,20),
+   new THREE.MeshStandardMaterial({color:0xd98a2c,transparent:true,opacity:0.82,roughness:0.25})),-1.05,1.41,0);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.07,20),mat(0xc62f22,0.6)),-1.05,1.74,0);
+  for(var gl=0;gl<4;gl++)
+   add(new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.06,0.16,12),
+    new THREE.MeshStandardMaterial({color:0xf2c46b,transparent:true,opacity:0.75,roughness:0.2})),-0.2+gl*0.34,1.2,0.3);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.52,14),mat(0x1d7a8c,0.45)),1.35,1.38,-0.1);
+ }
+ /* crates + gas bottle at the side */
+ add(new THREE.Mesh(new THREE.BoxGeometry(0.8,0.55,0.8),wood),-2.15,0.28,-0.75,0,0.3);
+ add(new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.21,0.72,14),mat(0x1d8c7a,0.5)),2.1,0.36,-0.8);
+ /* plastic table + stool sets (1 base set, +1 per upgrade) */
+ var tableSpots=[[-2.55,1.7],[2.55,1.7],[-2.55,3.55],[2.55,3.55]];
+ var stoolCols=[0x2456c8,0xc62f22,0x1d9e6e,0xe8a020];
+ for(var ts=0;ts<1+p.tables&&ts<tableSpots.length;ts++){
+  var tx=tableSpots[ts][0],tz=tableSpots[ts][1];
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.92,0.07,0.92),mat(stoolCols[ts%4],0.55)),tx,0.56,tz,0,ts*0.4);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.09,0.54,10),mat(0x8a8f96,0.5)),tx,0.27,tz);
+  [[-0.72,0],[0.72,0.2],[0.1,0.75]].forEach(function(off,si){
+   add(new THREE.Mesh(new THREE.BoxGeometry(0.36,0.42,0.36),mat(stoolCols[(ts+si+1)%4],0.6)),
+    tx+off[0],0.21,tz+off[1],0,rand(0,3));});
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.065,0.15,10),mat(0xf2f2f2,0.4)),tx+0.18,0.67,tz-0.12);
+ }
+ /* parasol */
+ if(p.umbrella){
+  var umb=new THREE.Group();umb.position.set(2.55,0,1.7);umb.rotation.z=0.07;g.add(umb);
+  var upole=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.7,8),wood);
+  upole.position.y=1.35;upole.castShadow=true;umb.add(upole);
+  var canopy=new THREE.Mesh(new THREE.ConeGeometry(1.65,0.55,10),mainMat);
+  canopy.position.y=2.72;canopy.castShadow=true;umb.add(canopy);
+  var tip=new THREE.Mesh(new THREE.SphereGeometry(0.08,10,8),mainMat);
+  tip.position.y=3.05;umb.add(tip);
+ }
+ if(p.ghost){
+  g.traverse(function(o){
+   if(o.isMesh){o.castShadow=false;o.receiveShadow=false;
+    o.material=o.material.clone();o.material.transparent=true;
+    o.material.opacity=0.45;o.material.depthWrite=false;}});
+ }
+ return {group:g,drawSign:drawSign,drawMenu:drawMenu,signMat:signMat};
+}
+function shopStallParams(){
+ return {type:shop.type,name:shop.name,color:shop.color,umbrella:shop.umbrella,
+  tables:shop.tables,led:shop.led,price:shop.price};}
+function rebuildShopStall(){
+ if(!shop)return;
+ disposeGroup(shop.refs?shop.refs.group:null);
+ shop.refs=buildStallMesh(shopStallParams());
+ shop.refs.group.position.set(shop.plot.x,0,shop.plot.z);
+ shop.refs.group.rotation.y=shop.plot.ry;
+ scene.add(shop.refs.group);
+}
+function updateShopGhost(){
+ disposeGroup(shopGhost);shopGhost=null;
+ if(!shopPanelOpen||shop)return;
+ var plot=SHOP_PLOTS[shopDraft.plot],type=SHOP_TYPES[shopDraft.type];
+ var refs=buildStallMesh({type:shopDraft.type,
+  name:shopDraft.name.trim()||defaultShopName(shopDraft.type),
+  color:shopDraft.color,umbrella:shopDraft.umbrella,tables:0,led:false,
+  price:type.price,ghost:true});
+ shopGhost=refs.group;
+ shopGhost.position.set(plot.x,0,plot.z);
+ shopGhost.rotation.y=plot.ry;
+ scene.add(shopGhost);
+}
+
+/* ----- speech bubbles over customers ----- */
+var bubblePool=[];
+function showBubble(npc,text,cls,ms){
+ var slot=null,i;
+ for(i=0;i<bubblePool.length;i++)if(bubblePool[i].npc===npc){slot=bubblePool[i];break;}
+ if(!slot){
+  if(bubblePool.length<9){
+   var d=document.createElement('div');d.className='bubble';el('bubbles').appendChild(d);
+   slot={el:d,npc:null,until:0};bubblePool.push(slot);
+  }else{
+   slot=bubblePool[0];
+   for(i=1;i<bubblePool.length;i++)if(bubblePool[i].until<slot.until)slot=bubblePool[i];
+  }
+ }
+ slot.npc=npc;slot.until=performance.now()+(ms||2600);
+ slot.el.textContent=text;slot.el.className='bubble'+(cls?' '+cls:'');
+ slot.el.style.opacity='1';
+}
+var _bv=new THREE.Vector3();
+function updateBubbles(){
+ var now=performance.now();
+ bubblePool.forEach(function(b){
+  if(!b.npc||now>b.until){b.el.style.opacity='0';b.npc=null;return;}
+  var rp=b.npc.ch.root.position;
+  _bv.set(rp.x,2.3,rp.z).project(camera);
+  if(_bv.z>1||_bv.z<-1){b.el.style.opacity='0';return;}
+  b.el.style.opacity='1';
+  b.el.style.left=((_bv.x*0.5+0.5)*innerWidth)+'px';
+  b.el.style.top=((-_bv.y*0.5+0.5)*innerHeight)+'px';
+ });
+}
+
+/* ----- customers: divert, queue, order, pay, leave ----- */
+var ORDER_LINES={
+ 0:['Cho 1 ly trà đá!','Trà đá ít đá nhé!','1 ly trà đá mát lạnh!'],
+ 1:['Cho 1 ổ bánh mì!','Bánh mì đầy đủ nhé!','1 ổ ít cay thôi!'],
+ 2:['1 ly cà phê sữa đá!','Cà phê ít ngọt nhé!','Cho ly cà phê đá!'],
+ 3:['Cho 1 tô phở bò!','Phở tái nạm nhé!','1 tô phở nhiều hành!']
+};
+function divertCustomer(npc,forced){
+ var rp=npc.ch.root.position;
+ npc.resume={road:npc.road,side:npc.side,vertical:npc.vertical,along:npc.along,dir:npc.dir,x:rp.x,z:rp.z};
+ npc.state='toShop';npc.patience=rand(24,36);npc.serving=false;npc.serveT=0;npc.warned=false;
+ shop.queue.push(npc);shop.sinceCustomer=0;
+ if(forced)showBubble(npc,'Nghe tiếng rao, ghé thử xem!','',2800);
+ else if(Math.random()<0.4)
+  showBubble(npc,pick(['Thơm quá!','Ghé ăn thử xem','Đang đói bụng đây','Quán này mới mở à?']),'',2400);
+}
+function leaveShop(npc,text,cls){
+ if(shop){var qi=shop.queue.indexOf(npc);if(qi>=0)shop.queue.splice(qi,1);}
+ npc.state='leave';npc.serving=false;npc.leaveT=0;
+ playAnim(npc.ch,'walk');
+ if(text)showBubble(npc,text,cls||'',2600);
+}
+function walkToward(npc,tx,tz,dt,speed){
+ var rp=npc.ch.root.position;
+ var dx=tx-rp.x,dz=tz-rp.z,d=Math.hypot(dx,dz);
+ if(d>0.05){
+  var step=Math.min(d,speed*dt);
+  rp.x+=dx/d*step;rp.z+=dz/d*step;
+  npc.ch.root.rotation.y=angLerp(npc.ch.root.rotation.y,Math.atan2(dx,dz),1-Math.exp(-dt*8));
+  playAnim(npc.ch,'walk');
+ }
+ return d;
+}
+function serveDuration(){
+ var base=shop.helper?2.3:4.2;
+ var pp=driving?scooterState:playerPos;
+ if(Math.hypot(pp.x-shop.plot.x,pp.z-shop.plot.z)<7.5)base*=0.65;
+ return Math.max(1.4,base);
+}
+function completeSale(npc){
+ var type=SHOP_TYPES[shop.type];
+ shop.stock--;shop.customers++;
+ var tip=(Math.random()<0.15)?Math.max(1000,Math.round(shop.price*0.1/1000)*1000):0;
+ var total=shop.price+tip;
+ money+=total;shop.revenue+=total;shop.cogs+=type.cost;
+ if(shop.helper){money-=2000;shop.wages+=2000;}
+ var pp=driving?scooterState:playerPos;
+ if(Math.hypot(pp.x-shop.plot.x,pp.z-shop.plot.z)<32)coinSound();
+ showBubble(npc,'+'+fmtMoney(total)+(tip?' (bo thêm!)':''),'money',2400);
+ if(shop.customers===1)toast('Khách đầu tiên đã trả tiền! Quán bắt đầu có doanh thu.',3400);
+ var milestones=[200000,500000,1000000,2000000,5000000];
+ if(shop.milestone<milestones.length&&shop.revenue>=milestones[shop.milestone]){
+  toast('Quán '+shop.name+' đạt doanh thu '+fmtMoney(milestones[shop.milestone])+'!',3600);
+  burstConfetti(shop.plot.x,shop.plot.z);successSound();shop.milestone++;}
+ leaveShop(npc);
+ if(Math.random()<0.3)setTimeout(function(){
+  if(npc.state==='leave')showBubble(npc,pick(['Ngon quá!','Mai ghé nữa nhé!','Đáng đồng tiền!']),'',2200);},1100);
+ if(shop.stock===0)toast('Quán hết hàng rồi! Nhập thêm hàng để bán tiếp (phím Q).',3800);
+ updateShopStats();
+}
+function updateShopCustomer(npc,dt){
+ if(npc.state==='leave'){
+  npc.leaveT=(npc.leaveT||0)+dt;
+  var d=walkToward(npc,npc.resume.x,npc.resume.z,dt,1.75);
+  if(d<0.7||npc.leaveT>30){
+   npc.road=npc.resume.road;npc.side=npc.resume.side;npc.vertical=npc.resume.vertical;
+   npc.along=npc.resume.along;npc.dir=npc.resume.dir;
+   npc.state='walk';npc.shopCd=rand(30,55);playAnim(npc.ch,'walk');}
+  return;
+ }
+ /* toShop: walk to my queue slot, front customer gets served */
+ if(!shop){leaveShop(npc);return;}
+ var idx=shop.queue.indexOf(npc);
+ if(idx<0){leaveShop(npc);return;}
+ var slot=slotPos(idx);
+ var dist=walkToward(npc,slot.x,slot.z,dt,1.75);
+ if(dist<0.28){
+  playAnim(npc.ch,'idle');
+  npc.ch.root.rotation.y=angLerp(npc.ch.root.rotation.y,
+   Math.atan2(shop.plot.x-npc.ch.root.position.x,shop.plot.z-npc.ch.root.position.z),
+   1-Math.exp(-dt*8));
+ }
+ if(idx===0&&dist<0.45){
+  if(shop.open&&shop.stock>0){
+   if(!npc.serving){
+    npc.serving=true;npc.serveT=serveDuration();
+    showBubble(npc,pick(ORDER_LINES[shop.type]),'',2600);
+    var pp=driving?scooterState:playerPos;
+    if(Math.hypot(pp.x-shop.plot.x,pp.z-shop.plot.z)<20)talkSound();
+   }
+   npc.serveT-=dt;
+   if(npc.serveT<=0)completeSale(npc);
+  }else{
+   npc.patience-=dt*1.7;
+   if(!npc.warned){npc.warned=true;
+    showBubble(npc,shop.open?'Hết hàng rồi à…':'Quán đóng cửa à…','bad',2600);
+    if(shop.open)toast('Khách đang chờ mà quán hết hàng — nhập hàng ngay (phím Q)!',3400);}
+   if(npc.patience<=0)leaveShop(npc,'Thôi mình đi chỗ khác','bad');
+  }
+ }else{
+  npc.patience-=dt*(shop.stock>0&&shop.open?0.5:1.5);
+  if(npc.patience<=0)leaveShop(npc,'Lâu quá, mình đi đây','bad');
+ }
+}
+function updateShop(dt,t){
+ if(!shop&&!shopHintShown&&money>=250000){
+  shopHintShown=true;
+  toast('Đủ tiền mở hàng quán rồi! Bấm nút "Mở hàng quán" hoặc phím Q.',4200);}
+ if(!shop)return;
+ shop.sinceCustomer+=dt;
+ /* attract passing NPCs */
+ shop.attractT-=dt;
+ if(shop.open&&shop.stock>0&&shop.queue.length<shopQueueCap()&&shop.attractT<=0){
+  shop.attractT=0.45;
+  var type=SHOP_TYPES[shop.type],ratio=shop.price/type.price;
+  var accept=clamp(1.25-ratio*0.45,0.08,1);
+  var radius=shop.led?33:25;
+  var pBase=0.15*shop.plot.traffic*accept*(shop.led?1.3:1)*(1+shop.tables*0.1);
+  for(var i=0;i<npcs.length;i++){
+   var npc=npcs[i];
+   if(npc.state!=='walk'||(npc.shopCd||0)>0)continue;
+   var rp=npc.ch.root.position;
+   var d=Math.hypot(rp.x-shop.plot.x,rp.z-shop.plot.z);
+   if(d>radius)continue;
+   if(Math.random()<pBase){divertCustomer(npc,false);break;}
+   if(ratio>1.7&&d<14&&Math.random()<0.1){
+    npc.shopCd=rand(14,22);showBubble(npc,'Đắt quá!','bad',2000);}
+  }
+  /* never let a stocked, open shop sit dead: call the nearest passer-by */
+  if(shop.queue.length===0&&shop.sinceCustomer>16){
+   var best=null,bestD=58;
+   npcs.forEach(function(n2){
+    if(n2.state!=='walk'||(n2.shopCd||0)>0)return;
+    var rp2=n2.ch.root.position;
+    var d2=Math.hypot(rp2.x-shop.plot.x,rp2.z-shop.plot.z);
+    if(d2<bestD){bestD=d2;best=n2;}});
+   if(best)divertCustomer(best,true);else shop.sinceCustomer=8;
+  }
+ }
+ /* helper animation + cooking steam */
+ if(shop.helperCh)shop.helperCh.mixer.update(dt);
+ if(shop.open&&(shop.type===3||shop.type===2)){
+  shop.steamT-=dt;
+  if(shop.steamT<=0){
+   shop.steamT=0.55;
+   var lp=shop.type===3?[-1.05,1.85,0]:[-0.35,1.55,0.22];
+   var cs=Math.cos(shop.plot.ry),sn=Math.sin(shop.plot.ry);
+   puffSmoke(shop.plot.x+lp[0]*cs+lp[2]*sn,lp[1],shop.plot.z-lp[0]*sn+lp[2]*cs,false);
+  }
+ }
+ if(shopPanelOpen){
+  shop.statsT=(shop.statsT||0)-dt;
+  if(shop.statsT<=0){shop.statsT=0.35;updateShopStats();}
+ }
+}
+
+/* ----- open / close / manage ----- */
+function openShopFromDraft(){
+ var plot=SHOP_PLOTS[shopDraft.plot],type=SHOP_TYPES[shopDraft.type];
+ var total=type.open+plot.rent;
+ if(money<total){toast('Chưa đủ tiền mở quán — cần '+fmtMoney(total)+', đang có '+fmtMoney(money));return;}
+ money-=total;
+ shop={plot:plot,plotIdx:shopDraft.plot,type:shopDraft.type,
+  name:shopDraft.name.trim()||defaultShopName(shopDraft.type),
+  color:shopDraft.color,umbrella:shopDraft.umbrella,price:type.price,
+  stock:20,open:true,tables:0,led:false,helper:false,helperCh:null,
+  revenue:0,customers:0,cogs:0,wages:0,queue:[],sinceCustomer:0,attractT:0.2,
+  steamT:0,statsT:0,milestone:0,openedCost:total,refs:null,collider:null};
+ var hw=Math.abs(Math.cos(plot.ry))*2.0+Math.abs(Math.sin(plot.ry))*1.15;
+ var hd=Math.abs(Math.sin(plot.ry))*2.0+Math.abs(Math.cos(plot.ry))*1.15;
+ shop.collider={minX:plot.x-hw,maxX:plot.x+hw,minZ:plot.z-hd,maxZ:plot.z+hd};
+ colliders.push(shop.collider);
+ rebuildShopStall();
+ refreshPlotMarkers();updateShopGhost();
+ burstConfetti(plot.x,plot.z);successSound();
+ banner('KHAI TRƯƠNG '+shop.name.toUpperCase()+'!',
+  'Người dân trong phố sẽ ghé mua — nhớ nhập hàng và chỉnh giá hợp lí',3800);
+ renderShopPanel();el('shopPanel').scrollTop=0;
+}
+function removeShopMeshes(){
+ if(!shop)return;
+ disposeGroup(shop.refs?shop.refs.group:null);
+ if(shop.helperCh)scene.remove(shop.helperCh.root);
+ if(shop.collider){var ci=colliders.indexOf(shop.collider);if(ci>=0)colliders.splice(ci,1);}
+}
+function closeShopRefund(){
+ if(!shop)return;
+ var refund=Math.floor(shop.openedCost*0.4);
+ shop.queue.slice().forEach(function(npc){leaveShop(npc,'Quán đóng rồi à…','bad');});
+ removeShopMeshes();shop=null;sangConfirm=false;
+ money+=refund;refreshPlotMarkers();
+ toast('Đã sang quán, nhận lại '+fmtMoney(refund)+'. Chọn mặt bằng khác để mở lại nhé.',3800);
+ renderShopPanel();updateShopGhost();el('shopPanel').scrollTop=0;
+}
+function resetShop(){
+ if(shop){
+  shop.queue.slice().forEach(function(npc){
+   npc.road=npc.resume.road;npc.side=npc.resume.side;npc.vertical=npc.resume.vertical;
+   npc.along=npc.resume.along;npc.dir=npc.resume.dir;npc.state='walk';npc.serving=false;});
+  removeShopMeshes();shop=null;
+ }
+ sangConfirm=false;shopHintShown=false;
+ refreshPlotMarkers();closeShopPanel();
+}
+function restockShop(n){
+ if(!shop)return;
+ var type=SHOP_TYPES[shop.type];
+ var add=Math.min(n,SHOP_CAP-shop.stock);
+ if(add<=0){toast('Kho đã đầy '+SHOP_CAP+' phần rồi.');return;}
+ var cost=add*type.cost;
+ if(money<cost){toast('Cần '+fmtMoney(cost)+' để nhập '+add+' phần (đang có '+fmtMoney(money)+')');return;}
+ money-=cost;shop.stock+=add;pickupSound();
+ toast('Đã nhập '+add+' '+type.item+' · -'+fmtMoney(cost)+' · kho còn '+shop.stock+'/'+SHOP_CAP);
+ renderShopPanel();
+}
+function setShopPrice(delta){
+ if(!shop)return;
+ shop.price=clamp(shop.price+delta,5000,150000);
+ if(shop.refs)shop.refs.drawMenu(shop.price);
+ talkSound();updateShopStats();
+}
+function buyShopUpgrade(kind){
+ if(!shop)return;
+ if(kind==='tables'){
+  if(shop.tables>=3)return;
+  if(money<150000){toast('Cần 150.000₫ để thêm bộ bàn ghế nhựa.');return;}
+  money-=150000;shop.tables++;rebuildShopStall();
+  toast('Thêm bộ bàn ghế nhựa — quán chứa được hàng đợi dài hơn, khách ghé nhiều hơn.');
+ }else if(kind==='led'){
+  if(shop.led)return;
+  if(money<250000){toast('Cần 250.000₫ để làm biển hiệu đèn LED.');return;}
+  money-=250000;shop.led=true;rebuildShopStall();
+  toast('Biển hiệu LED sáng rực — khách từ xa cũng thấy quán của bạn!');
+ }else if(kind==='helper'){
+  if(shop.helper)return;
+  if(money<300000){toast('Cần 300.000₫ để thuê người phụ bán.');return;}
+  money-=300000;shop.helper=true;
+  var gltf=MODELS[Math.random()<0.5?'female':'male'];
+  if(gltf){
+   var ch=makeCharacter(gltf,2.45,pick([[1,1,1],[1.06,0.92,0.86],[0.9,0.96,1.08]]));
+   var cs=Math.cos(shop.plot.ry),sn=Math.sin(shop.plot.ry);
+   ch.root.position.set(shop.plot.x+0.75*cs-1.3*sn,0,shop.plot.z-0.75*sn-1.3*cs);
+   ch.root.rotation.y=shop.plot.ry;
+   scene.add(ch.root);playAnim(ch,'idle');shop.helperCh=ch;
+  }
+  toast('Đã thuê người phụ bán — phục vụ nhanh gần gấp đôi (lương 2.000₫/khách).');
+ }
+ successSound();renderShopPanel();
+}
+function toggleShopOpen(){
+ if(!shop)return;
+ shop.open=!shop.open;
+ if(!shop.open){
+  shop.queue.slice().forEach(function(npc){leaveShop(npc,'Quán đóng cửa rồi à…','bad');});
+  toast('Đã đóng bán. Khách sẽ không ghé nữa cho tới khi mở lại.');
+ }else toast('Quán mở bán trở lại — khách sắp ghé!');
+ renderShopPanel();
+}
+
+/* ----- shop panel UI ----- */
+function stars(traffic){
+ var n=clamp(Math.round(traffic*3),3,5);
+ return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
+function renderShopPanel(){
+ var c=el('shopContent'),pp=driving?scooterState:playerPos;
+ var h='';
+ if(!shop){
+  var plot=SHOP_PLOTS[shopDraft.plot],type=SHOP_TYPES[shopDraft.type];
+  var total=type.open+plot.rent;
+  h+='<h2>Mở hàng quán</h2>';
+  h+='<div class="hint">Dùng tiền kiếm được để mở quán riêng. Người dân trong phố sẽ ghé xếp hàng mua, tiền vào thẳng tài khoản của bạn.</div>';
+  h+='<div class="shopMoney" id="shopMoneyLine">Tiền hiện có: '+fmtMoney(money)+'</div>';
+  h+='<label>1 · CHỌN MẶT BẰNG TRỐNG</label>';
+  SHOP_PLOTS.forEach(function(p,i){
+   var f=plotFront(p,1.4),d=Math.round(Math.hypot(pp.x-f.x,pp.z-f.z));
+   h+='<button class="locBtn'+(shopDraft.plot===i?' sel':'')+'" data-act="loc" data-i="'+i+'">'
+    +'<span class="ln"><b>'+p.name+'</b><span>'+p.note+'</span></span>'
+    +'<span class="lr">'+stars(p.traffic)+'<span>'+(p.rent?'+'+fmtMoney(p.rent)+' mặt bằng':'Mặt bằng miễn phí')+' · '+d+' m</span></span></button>';
+  });
+  h+='<label>2 · CHỌN LOẠI QUÁN</label><div class="typeGrid">';
+  SHOP_TYPES.forEach(function(tp,i){
+   h+='<button class="typeBtn'+(shopDraft.type===i?' sel':'')+'" data-act="type" data-i="'+i+'">'
+    +'<b>'+tp.name+'</b><span class="tp">Mở quán '+fmtMoney(tp.open)+'</span>'
+    +'<span>Bán '+fmtMoney(tp.price)+'/'+tp.unit+' · lãi '+fmtMoney(tp.price-tp.cost)+'/'+tp.unit+'</span>'
+    +'<span>'+tp.desc+'</span></button>';
+  });
+  h+='</div>';
+  h+='<label for="shopName">3 · TÊN QUÁN</label>';
+  h+='<input id="shopName" maxlength="24" placeholder="'+escHtml(defaultShopName(shopDraft.type))+'" value="'+escHtml(shopDraft.name)+'" autocomplete="off">';
+  h+='<label>4 · MÀU BIỂN HIỆU / MÁI HIÊN</label><div class="swatches">';
+  SHOP_COLORS.forEach(function(sc,i){
+   h+='<button class="sw'+(shopDraft.color===i?' sel':'')+'" data-act="color" data-i="'+i+'" style="background:'+sc.css+'" aria-label="Màu '+(i+1)+'"></button>';
+  });
+  h+='</div>';
+  h+='<label>Ô DÙ</label><div class="chips">'
+   +'<button class="chip'+(shopDraft.umbrella?' sel':'')+'" data-act="umbrella" data-i="1">Có ô dù</button>'
+   +'<button class="chip'+(!shopDraft.umbrella?' sel':'')+'" data-act="umbrella" data-i="0">Không ô dù</button></div>';
+  h+='<div class="hint" style="margin-top:10px">Quán mẫu hiện mờ ngay tại mặt bằng đã chọn (dấu chấm cam trên bản đồ). Mở quán được tặng sẵn 20 phần hàng đầu tiên.</div>';
+  h+='<div class="shopTotal"><span>Tổng chi phí mở quán</span><b>'+fmtMoney(total)+'</b></div>';
+  if(money<total)h+='<div class="shopTotal" style="border:none;padding-top:0;margin-top:0"><span class="lack">Còn thiếu '+fmtMoney(total-money)+' — giao hàng, chở khách để kiếm thêm nhé</span></div>';
+  h+='<button class="bigbtn" id="shopOpenBtn" data-act="open"'+(money<total?' disabled':'')+'>'
+   +(money<total?'Chưa đủ tiền mở quán':'KHAI TRƯƠNG QUÁN')+'</button>';
+ }else{
+  var tp=SHOP_TYPES[shop.type];
+  var profit=shop.revenue-shop.cogs-shop.wages;
+  h+='<h2>'+escHtml(shop.name)+'</h2>';
+  h+='<div class="hint">'+tp.name+' · '+shop.plot.name+' · '+(shop.open?'Đang mở bán':'Đang đóng bán')
+   +(shop.helper?' · có người phụ bán':'')+'</div>';
+  h+='<div class="shopMoney" id="shopMoneyLine">Tiền hiện có: '+fmtMoney(money)+'</div>';
+  h+='<div class="statGrid">'
+   +'<div class="shopStat"><div class="k">DOANH THU</div><div class="v green" id="stRevenue">'+fmtMoney(shop.revenue)+'</div></div>'
+   +'<div class="shopStat"><div class="k">KHÁCH ĐÃ MUA</div><div class="v" id="stCustomers">'+shop.customers+' khách</div></div>'
+   +'<div class="shopStat"><div class="k">LÃI ƯỚC TÍNH</div><div class="v" id="stProfit">'+fmtMoney(profit)+'</div></div>'
+   +'<div class="shopStat"><div class="k">HÀNG TỒN KHO</div><div class="v'+(shop.stock<=5?' warn':'')+'" id="stStock">'+shop.stock+'/'+SHOP_CAP+' phần</div>'
+   +'<div class="stockBar"><i id="stockBarFill" style="width:'+Math.round(shop.stock/SHOP_CAP*100)+'%"></i></div></div>'
+   +'</div>';
+  h+='<label>GIÁ BÁN MỖI '+tp.unit.toUpperCase()+'</label>';
+  h+='<div class="priceRow"><button class="stepBtn" data-act="price-" aria-label="Giảm giá">−</button>'
+   +'<div class="priceVal"><b id="priceVal">'+fmtMoney(shop.price)+'</b><span id="priceNote"></span></div>'
+   +'<button class="stepBtn" data-act="price+" aria-label="Tăng giá">+</button></div>';
+  h+='<label>NHẬP HÀNG (VỐN '+fmtMoney(tp.cost)+'/'+tp.unit+')</label>';
+  h+='<div class="shopBtnRow">'
+   +'<button class="shopAct" id="restock20" data-act="restock" data-i="20">Nhập +20 phần<br>'+fmtMoney(20*tp.cost)+'</button>'
+   +'<button class="shopAct" id="restock50" data-act="restock" data-i="50">Nhập đầy kho<br>'+fmtMoney(Math.max(0,SHOP_CAP-shop.stock)*tp.cost)+'</button>'
+   +'</div>';
+  h+='<label>NÂNG CẤP QUÁN</label>';
+  h+='<div class="upRow"><span class="un"><b>Bàn ghế nhựa ('+shop.tables+'/3)</b>'
+   +'<span>Thêm chỗ ngồi, hàng đợi dài hơn, khách ghé nhiều hơn.</span></span>'
+   +(shop.tables>=3?'<span class="upOwned">ĐÃ ĐỦ</span>'
+     :'<button class="upBuy" data-act="up" data-i="tables">150.000₫</button>')+'</div>';
+  h+='<div class="upRow"><span class="un"><b>Biển hiệu đèn LED</b>'
+   +'<span>Biển sáng rực, khách từ xa cũng thấy quán.</span></span>'
+   +(shop.led?'<span class="upOwned">ĐÃ CÓ</span>'
+     :'<button class="upBuy" data-act="up" data-i="led">250.000₫</button>')+'</div>';
+  h+='<div class="upRow"><span class="un"><b>Thuê người phụ bán</b>'
+   +'<span>Phục vụ nhanh gần gấp đôi, lương 2.000₫/khách.</span></span>'
+   +(shop.helper?'<span class="upOwned">ĐÃ THUÊ</span>'
+     :'<button class="upBuy" data-act="up" data-i="helper">300.000₫</button>')+'</div>';
+  h+='<label for="shopName">ĐỔI TÊN QUÁN</label>';
+  h+='<input id="shopName" maxlength="24" value="'+escHtml(shop.name)+'" autocomplete="off">';
+  h+='<label>MÀU BIỂN HIỆU / MÁI HIÊN</label><div class="swatches">';
+  SHOP_COLORS.forEach(function(sc,i){
+   h+='<button class="sw'+(shop.color===i?' sel':'')+'" data-act="color" data-i="'+i+'" style="background:'+sc.css+'" aria-label="Màu '+(i+1)+'"></button>';
+  });
+  h+='</div>';
+  h+='<label>Ô DÙ</label><div class="chips">'
+   +'<button class="chip'+(shop.umbrella?' sel':'')+'" data-act="umbrella" data-i="1">Có ô dù</button>'
+   +'<button class="chip'+(!shop.umbrella?' sel':'')+'" data-act="umbrella" data-i="0">Không ô dù</button></div>';
+  h+='<div class="hint" style="margin-top:12px">Mẹo: đứng gần quán, bạn phụ bán nên khách được phục vụ nhanh hơn. Giá cao lãi nhiều nhưng khách dễ bỏ đi; giá rẻ đông khách nhưng lãi mỏng.</div>';
+  h+='<div class="shopBtnRow" style="margin-top:8px">'
+   +'<button class="shopAct ghost" data-act="toggle">'+(shop.open?'Đóng bán tạm thời':'Mở bán lại')+'</button>'
+   +(sangConfirm
+     ?'<button class="shopAct danger" data-act="sang-confirm">Chắc chắn sang quán? Nhận lại '+fmtMoney(Math.floor(shop.openedCost*0.4))+'</button>'
+     :'<button class="shopAct ghost" data-act="sang">Sang quán (nhận lại 40%)</button>')
+   +'</div>';
+ }
+ c.innerHTML=h;
+ updateShopStats();
+}
+function updateShopStats(){
+ if(!shopPanelOpen)return;
+ var ml=el('shopMoneyLine');
+ if(ml)ml.textContent='Tiền hiện có: '+fmtMoney(money);
+ if(!shop){
+  var total=SHOP_TYPES[shopDraft.type].open+SHOP_PLOTS[shopDraft.plot].rent;
+  var ob=el('shopOpenBtn');
+  if(ob){ob.disabled=money<total;
+   ob.textContent=money<total?'Chưa đủ tiền mở quán':'KHAI TRƯƠNG QUÁN';}
+  return;
+ }
+ var tp=SHOP_TYPES[shop.type];
+ var set=function(id,txt){var n=el(id);if(n)n.textContent=txt;};
+ set('stRevenue',fmtMoney(shop.revenue));
+ set('stCustomers',shop.customers+' khách');
+ set('stProfit',fmtMoney(shop.revenue-shop.cogs-shop.wages));
+ var st=el('stStock');
+ if(st){st.textContent=shop.stock+'/'+SHOP_CAP+' phần';
+  st.className='v'+(shop.stock<=5?' warn':'');}
+ var fill=el('stockBarFill');
+ if(fill)fill.style.width=Math.round(shop.stock/SHOP_CAP*100)+'%';
+ set('priceVal',fmtMoney(shop.price));
+ var ratio=shop.price/tp.price;
+ set('priceNote','Lãi '+fmtMoney(shop.price-tp.cost)+'/'+tp.unit+' · giá gợi ý '+fmtMoney(tp.price)
+  +(ratio>1.45?' · hơi đắt, khách dễ bỏ đi':ratio<0.8?' · rẻ, đông khách':' · hợp lí'));
+ var r20=el('restock20'),r50=el('restock50');
+ if(r20)r20.disabled=shop.stock>=SHOP_CAP||money<Math.min(20,SHOP_CAP-shop.stock)*tp.cost;
+ if(r50){r50.disabled=shop.stock>=SHOP_CAP||money<(SHOP_CAP-shop.stock)*tp.cost;
+  r50.innerHTML='Nhập đầy kho<br>'+fmtMoney(Math.max(0,SHOP_CAP-shop.stock)*tp.cost);}
+}
+function openShopPanel(plotIdx){
+ if(!started||finished)return;
+ if(creatorOpen)closeCreator();
+ closeDialogue();
+ if(plotIdx!==undefined&&plotIdx!==null)shopDraft.plot=plotIdx;
+ sangConfirm=false;
+ shopPanelOpen=true;
+ el('shopUI').style.display='block';
+ renderShopPanel();updateShopGhost();
+ el('shopPanel').scrollTop=0;
+ initAudio();
+}
+function closeShopPanel(){
+ shopPanelOpen=false;sangConfirm=false;
+ el('shopUI').style.display='none';
+ updateShopGhost();
+}
+el('shopBtn').addEventListener('click',function(){
+ if(shopPanelOpen)closeShopPanel();else openShopPanel();});
+el('shopClose').addEventListener('click',closeShopPanel);
+el('shopContent').addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('[data-act]'):null;
+ if(!b||b.disabled)return;
+ var act=b.getAttribute('data-act'),i=b.getAttribute('data-i');
+ if(act==='loc'){shopDraft.plot=+i;talkSound();renderShopPanel();updateShopGhost();}
+ else if(act==='type'){shopDraft.type=+i;talkSound();renderShopPanel();updateShopGhost();}
+ else if(act==='color'){
+  if(shop){shop.color=+i;rebuildShopStall();}else shopDraft.color=+i;
+  talkSound();renderShopPanel();updateShopGhost();}
+ else if(act==='umbrella'){
+  if(shop){shop.umbrella=i==='1';rebuildShopStall();}else shopDraft.umbrella=i==='1';
+  talkSound();renderShopPanel();updateShopGhost();}
+ else if(act==='open')openShopFromDraft();
+ else if(act==='price-')setShopPrice(-5000);
+ else if(act==='price+')setShopPrice(5000);
+ else if(act==='restock')restockShop(+i);
+ else if(act==='up')buyShopUpgrade(i);
+ else if(act==='toggle')toggleShopOpen();
+ else if(act==='sang'){sangConfirm=true;renderShopPanel();}
+ else if(act==='sang-confirm')closeShopRefund();
+});
+var shopNameTimer=null;
+el('shopContent').addEventListener('input',function(e){
+ if(e.target.id!=='shopName')return;
+ var v=e.target.value;
+ if(shop){
+  shop.name=v.trim()||defaultShopName(shop.type);
+  clearTimeout(shopNameTimer);
+  shopNameTimer=setTimeout(function(){if(shop&&shop.refs)shop.refs.drawSign(shop.name);},250);
+ }else{
+  shopDraft.name=v;
+  clearTimeout(shopNameTimer);
+  shopNameTimer=setTimeout(updateShopGhost,350);
+ }
+});
+
 /* ---------- districts ---------- */
 var DISTRICTS=[
  {name:'Phố chính',x:0,z:20,r:27},
@@ -1899,6 +2739,8 @@ addEventListener('keydown',function(e){
  if(e.code==='KeyE')interact();
  if(e.code==='KeyF')horn();
  if(e.code==='KeyB')buyUpgrade();
+ if(e.code==='KeyQ'){if(shopPanelOpen)closeShopPanel();else openShopPanel();}
+ if(e.code==='Escape'){closeShopPanel();closeDialogue();}
 });
 addEventListener('keyup',function(e){keys[e.code]=false;});
 var dragging=false,lastPX=0,lastPY=0;
@@ -1941,12 +2783,16 @@ bindHold('btnBrake',function(){brakeHeld=true;},function(){brakeHeld=false;});
 bindHold('btnHorn',function(){horn();});
 
 function interact(){
+ if(shopPanelOpen){closeShopPanel();return;}
  if(dialogueOpen){closeDialogue();return;}
  if(!driving){
   var npc=nearestTalkNPC();
   var dScooter=Math.hypot(playerPos.x-scooterState.x,playerPos.z-scooterState.z);
   if(npc&&dScooter>=3.4){openDialogue(npc);return;}
   if(npc&&dScooter<3.4&&Math.hypot(playerPos.x-npc.x,playerPos.z-npc.z)<dScooter){openDialogue(npc);return;}
+  var plotIdx=nearestPlot();
+  if(nearOwnShop()&&dScooter>=3.4){openShopPanel();return;}
+  if(plotIdx!==null&&dScooter>=3.4){openShopPanel(plotIdx);return;}
  }
  if(driving){
   if(Math.abs(scooterState.speed)>3){toast('Giảm tốc rồi mới xuống xe được');return;}
@@ -2046,6 +2892,9 @@ function updateNPC(npc,dt,t){
  var pp0=driving?scooterState:playerPos;
  var rp=npc.ch.root.position;
  var nearNPC=(rp.x-pp0.x)*(rp.x-pp0.x)+(rp.z-pp0.z)*(rp.z-pp0.z)<75*75;
+ if(npc.state==='toShop'||npc.state==='leave'){
+  updateShopCustomer(npc,dt);if(nearNPC)npc.ch.mixer.update(dt);return;}
+ if(npc.shopCd>0)npc.shopCd-=dt;
  if(npc.state==='stand'){if(nearNPC)npc.ch.mixer.update(dt);return;}
  if(npc.state==='wait'){npc.waitT-=dt;if(nearNPC)npc.ch.mixer.update(dt);
   if(npc.waitT<=0){npc.state='walk';playAnim(npc.ch,'walk');}return;}
@@ -2061,8 +2910,10 @@ function updateNPC(npc,dt,t){
    var oldRoad=npc.road;npc.road=ROADS[r];npc.along=oldRoad;npc.vertical=!npc.vertical;
    npc.side=Math.random()<.5?-1:1;npc.dir=Math.random()<.5?1:-1;break;}}
  var x,z,heading;
- if(npc.vertical){x=npc.road+npc.side*7.3;z=npc.along;heading=npc.dir>0?0:Math.PI;}
- else{x=npc.along;z=npc.road+npc.side*7.3;heading=npc.dir>0?Math.PI/2:-Math.PI/2;}
+ /* walk on the street edge (vỉa hè lấn đường) where stalls and stools
+    sit, so pedestrians are visible and can step into the player's shop */
+ if(npc.vertical){x=npc.road+npc.side*4.95;z=npc.along;heading=npc.dir>0?0:Math.PI;}
+ else{x=npc.along;z=npc.road+npc.side*4.95;heading=npc.dir>0?Math.PI/2:-Math.PI/2;}
  /* step aside from player */
  var pp=driving?scooterState:playerPos;
  var dx=x-pp.x,dz=z-pp.z,d=Math.hypot(dx,dz);
@@ -2102,6 +2953,16 @@ function drawMinimap(t){
  /* neighbours + side quest */
  mm.fillStyle='#ffffff';
  talkNPCs.forEach(function(n){mm.beginPath();mm.arc(X(n.x),Y(n.z),2.6,0,7);mm.fill();});
+ /* rentable plots / the player's own shop */
+ if(shop){
+  var sp=4.6+Math.sin(t*5)*1.4;
+  mm.fillStyle='#ff8a3c';mm.fillRect(X(shop.plot.x)-sp/2,Y(shop.plot.z)-sp/2,sp,sp);
+  mm.strokeStyle='#fff2cf';mm.lineWidth=1.6;
+  mm.strokeRect(X(shop.plot.x)-sp/2-2.5,Y(shop.plot.z)-sp/2-2.5,sp+5,sp+5);
+ }else{
+  mm.fillStyle='rgba(255,166,60,.95)';
+  SHOP_PLOTS.forEach(function(p){mm.beginPath();mm.arc(X(p.x),Y(p.z),3,0,7);mm.fill();});
+ }
  if(marker2.visible){var pulse2=4+Math.sin(t*5)*1.6;
   mm.fillStyle='#7ee8c9';mm.beginPath();mm.arc(X(marker2.position.x),Y(marker2.position.z),pulse2,0,7);mm.fill();}
  /* objective */
@@ -2165,7 +3026,7 @@ function openCreator(){
  creatorOpen=true;creatorDragged=false;creatorRot=0.5;
  var pp=driving?scooterState:playerPos;
  creatorAnchor={x:pp.x,z:pp.z};
- closeDialogue();
+ closeDialogue();closeShopPanel();
  el('startScreen').style.display='none';
  el('touch').style.display='none';
  el('creator').style.display='block';
@@ -2231,7 +3092,7 @@ el('freeBtn').addEventListener('click',function(){
 });
 el('againBtn').addEventListener('click',function(){
  finished=false;freeRoam=false;money=0;combo=0;comboT=0;deliveries=0;upgradeLevel=0;maxSpeed=28;driving=false;
- sideStage=0;sideActive=false;sideCount=0;passengerMesh.visible=false;
+ sideStage=0;sideActive=false;sideCount=0;passengerMesh.visible=false;resetShop();
  el('speedo').style.display='none';el('btnBrake').style.display='none';el('btnAct').textContent='LÊN XE';
  scooterPaint.color.setHex(0xc62f22);
  playerPos={x:1.8,z:26.6,heading:Math.PI,speed:0};
@@ -2296,6 +3157,9 @@ function animate(){
   aiScooters.forEach(function(v){updateVehicle(v,dt,t,false);
    v.obj.userData.wheels.forEach(function(w){w.rotation.x+=v.speed*dt/0.31;});});
  }
+ pulsePlotMarkers(t);
+ if(started&&!finished)updateShop(dt,t);
+ if(started)updateBubbles();
 
  /* input vector */
  var ix=joyVec.x,iy=joyVec.y;
@@ -2304,7 +3168,7 @@ function animate(){
  if(keys.KeyA||keys.ArrowLeft)ix-=1;
  if(keys.KeyD||keys.ArrowRight)ix+=1;
  ix=clamp(ix,-1,1);iy=clamp(iy,-1,1);
- if(creatorOpen||dialogueOpen){ix=0;iy=0;}
+ if(creatorOpen||dialogueOpen||shopPanelOpen){ix=0;iy=0;}
  var running=keys.ShiftLeft||keys.ShiftRight||runHeld;
  var handbrake=keys.Space||brakeHeld;
 
@@ -2470,10 +3334,21 @@ function animate(){
   var prompt=el('prompt'),promptTxt='';
   var nearNPC2=nearestTalkNPC();
   var nearScooter=!driving&&Math.hypot(playerPos.x-scooterState.x,playerPos.z-scooterState.z)<3.4;
-  if(dialogueOpen){promptTxt='';el('btnAct').textContent='ĐÓNG';}
+  var shopLabel=shop?('Quán của bạn · '+shop.stock+' phần'+(shop.stock<=5?' !':'')):'Mở hàng quán';
+  if(el('shopBtn').textContent!==shopLabel)el('shopBtn').textContent=shopLabel;
+  if(shopPanelOpen){promptTxt='';el('btnAct').textContent='ĐÓNG';}
+  else if(dialogueOpen){promptTxt='';el('btnAct').textContent='ĐÓNG';}
   else if(nearNPC2&&(!nearScooter||Math.hypot(playerPos.x-nearNPC2.x,playerPos.z-nearNPC2.z)<Math.hypot(playerPos.x-scooterState.x,playerPos.z-scooterState.z))){
    promptTxt=IS_TOUCH?'Bấm <b>NÓI CHUYỆN</b> với '+nearNPC2.name:'Bấm <b>E</b> nói chuyện với '+nearNPC2.name;
    el('btnAct').textContent='NÓI CHUYỆN';
+  }
+  else if(nearOwnShop()&&!nearScooter){
+   promptTxt=IS_TOUCH?'Bấm <b>HÀNG QUÁN</b> để quản lí quán của bạn':'Bấm <b>E</b> quản lí quán · <b>Q</b> mở bảng quán';
+   el('btnAct').textContent='HÀNG QUÁN';
+  }
+  else if(nearestPlot()!==null&&!nearScooter){
+   promptTxt=IS_TOUCH?'Mặt bằng cho thuê — bấm <b>HÀNG QUÁN</b> để mở quán':'Mặt bằng cho thuê — bấm <b>E</b> để mở hàng quán';
+   el('btnAct').textContent='HÀNG QUÁN';
   }
   else if(nearScooter){
    promptTxt=IS_TOUCH?'Bấm <b>LÊN XE</b> để lái xe máy':'Bấm <b>E</b> để lên xe máy';

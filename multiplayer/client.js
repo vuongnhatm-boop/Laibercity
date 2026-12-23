@@ -6,6 +6,7 @@ var MP_URL='wss://laibercity-multiplayer.laiber-connect.workers.dev/';
 var mp={ws:null,id:null,remotes:{},connected:false,joined:false,lastSend:0,lastCustomHash:'',lastShopHash:'',retry:0,buyTarget:null};
 function mpName(){
  if(custom.name)return custom.name;
+ if(account.username)return account.username;
  try{
   var n=localStorage.getItem('laibercity-name');
   if(!n){n='Khách '+Math.floor(1000+Math.random()*9000);localStorage.setItem('laibercity-name',n);}
@@ -90,7 +91,7 @@ function mpBuildRemote(p){
  var ch=makeCharacter(gltf,2.45);
  ch.root.traverse(function(o){if(o.isMesh)o.geometry=o.geometry.clone();});
  var saved=custom;custom=Object.assign({},saved,p.custom||{});
- try{recolorPlayer(ch);buildAccessories(ch);}catch(e){}
+ try{applyBuild(ch,custom.build);recolorPlayer(ch);buildAccessories(ch);}catch(e){}
  custom=saved;
  var group=new THREE.Group();
  group.add(ch.root);
@@ -229,6 +230,7 @@ function mpFrame(now){
   if(r.bike)r.bike.visible=r.driving;
   r.ch.root.position.y=r.driving?0.62:0;
   playAnim(r.ch,r.anim);
+  r.ch.mixer.timeScale=r.anim==='sprint'?1.4:(r.anim==='walk'?1.05:1);
   r.ch.mixer.update(dt);
   if(r.bubble&&now>r.bubbleUntil){r.group.remove(r.bubble);r.bubble=null;}
   if(r.shop&&r.shop.open&&r.shop.stock>0&&started&&!driving){
@@ -249,5 +251,6 @@ function mpFrame(now){
  }
 }
 setInterval(function(){if(mp.ws&&mp.ws.readyState===1)mp.ws.send('ping');},25000);
-mpConnect();
+authInit().then(function(){mpConnect();},function(){mpConnect();});
 requestAnimationFrame(mpFrame);
+

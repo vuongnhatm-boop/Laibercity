@@ -74,3 +74,11 @@ Chơi khách không cần tài khoản vẫn được.
   học sinh, WASD/joystick, Shift chạy, Space nhảy, kéo chuột xoay camera,
   va chạm + địa hình theo bản gốc. Vào từ nút 🏫 ở màn hình đầu hoặc menu
   ☰ trong Laibercity; nút ← Về Laibercity để quay lại thành phố.
+- Nội thất vào được (đợt 2): Khu học tập + Ký túc xá, mỗi tòa 4 tầng
+  dùng cấu trúc tầng điển hình theo đúng footprint mô hình (học tập
+  52,2×13m, ký túc cánh sau 39,5×13m, tầng cao 3,5m): hành lang 2,7m,
+  phòng học 8,4×10,3m có bảng/bàn ghế, phòng nội trú giường tầng/tủ/bàn
+  học, WC, cầu thang 2 vế 20 bậc (bậc cao 17,5cm, mặt bậc 30cm) có
+  chiếu nghỉ + lan can. Vào bằng vòng sáng xanh ở cửa Nam + phím E /
+  chạm prompt; bố trí phòng là suy luận chuẩn trường học, chưa phải mặt
+  bằng đo thật — có bản vẽ/ảnh trong phòng sẽ chỉnh đúng theo thật.

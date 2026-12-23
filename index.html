@@ -329,6 +329,43 @@ canvas.webgl{display:block;width:100%;height:100%}
  #emoteRow{bottom:calc(52px + var(--bottom-padding,0px))!important}
  #mpChat{left:90px!important}
 }
+
+/* ===== mobile HUD v2: tidier menu grid + collapsible chat ===== */
+:root{--bottom-padding:env(safe-area-inset-bottom,0px)}
+#chatToggle{display:none}
+@media (max-width:640px){
+ .hudbtn{width:118px;padding:9px 8px;font-size:12.5px}
+ #musicBtn{right:138px;top:calc(112px + env(safe-area-inset-top,0px))}
+ #charBtn{right:10px;top:calc(112px + env(safe-area-inset-top,0px))}
+ #shopBtn{right:138px;top:calc(154px + env(safe-area-inset-top,0px))}
+ #accountBtn{right:10px;top:calc(154px + env(safe-area-inset-top,0px))}
+ #storyBtn{right:138px;top:calc(196px + env(safe-area-inset-top,0px))!important}
+ #histBtn{right:10px;top:calc(196px + env(safe-area-inset-top,0px))!important}
+ #travelBtn{right:10px;width:246px;top:calc(238px + env(safe-area-inset-top,0px))!important}
+ #mpBadge{left:auto!important;right:62px;top:calc(68px + env(safe-area-inset-top,0px))!important;max-width:36vw}
+ #lcOnboard{top:calc(200px + env(safe-area-inset-top,0px))!important}
+ #minimapWrap{pointer-events:auto;cursor:pointer;transition:width .2s,height .2s}
+ #minimapWrap.big{width:176px;height:176px;z-index:45}
+ #chatToggle{display:flex;position:fixed;right:102px;bottom:calc(10px + var(--bottom-padding,0px));width:44px;height:44px;
+  border-radius:50%;align-items:center;justify-content:center;z-index:42;cursor:pointer;
+  border:1px solid rgba(255,210,160,.55);background:rgba(20,16,28,.78);color:#ffe9c9;font-size:19px;
+  box-shadow:0 4px 14px rgba(0,0,0,.4)}
+ #chatToggle:active{background:rgba(255,150,60,.8)}
+ #mpChat{right:154px}
+ #mpChat.chatClosed{display:none!important}
+ #mpMsgs:empty{display:none}
+}
+@media (max-width:900px) and (max-height:500px){
+ .hudbtn{width:118px}
+ #musicBtn{right:138px;top:calc(104px + env(safe-area-inset-top,0px))}
+ #charBtn{right:10px;top:calc(104px + env(safe-area-inset-top,0px))}
+ #shopBtn{right:138px;top:calc(142px + env(safe-area-inset-top,0px))}
+ #accountBtn{right:10px;top:calc(142px + env(safe-area-inset-top,0px))}
+ #storyBtn{right:138px;top:calc(180px + env(safe-area-inset-top,0px))!important}
+ #histBtn{right:10px;top:calc(180px + env(safe-area-inset-top,0px))!important}
+ #travelBtn{right:10px;width:246px;top:calc(218px + env(safe-area-inset-top,0px))!important}
+ #mpChat{right:10px}
+}
 </style>
 </head>
 <body>
@@ -746,7 +783,8 @@ var towerTex=makeTex(256,512,function(g,w,h){var gr=g.createLinearGradient(0,0,w
   g.fillStyle=Math.random()<.5?'rgba(255,186,96,.98)':'rgba(140,180,220,.5)';g.fillRect(x,y,16,18);}});
 
 /* ---------- city layout ---------- */
-var ROADS=[-164,-120,-80,-40,0,40,80,120,164], ROAD_W=13.5, WORLD=186;
+var ROADS=[-208,-164,-120,-80,-40,0,40,80,120,164,208], ROAD_W=13.5, WORLD=230;
+var HROADS=ROADS.filter(function(r){return r<=120;}); /* horizontal roads (south is river) */
 var colliders=[]; /* {minX,maxX,minZ,maxZ} */
 var shopPoints=[]; /* delivery spots on sidewalk {x,z,name} */
 var mergeBuckets={};
@@ -782,19 +820,19 @@ var planterMat=new THREE.MeshStandardMaterial({color:0x9c5a3c,roughness:.9});
 var leafMat=new THREE.MeshStandardMaterial({color:0x2e8b3e,roughness:.95});
 
 /* ground: sidewalk base + asphalt roads */
-var ground=new THREE.Mesh(new THREE.PlaneGeometry(580,540),new THREE.MeshStandardMaterial({map:sidewalkTex,roughness:.96}));
-ground.rotation.x=-Math.PI/2;ground.position.set(0,-0.02,-24);ground.receiveShadow=true;scene.add(ground);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(700,620),new THREE.MeshStandardMaterial({map:sidewalkTex,roughness:.96}));
+ground.rotation.x=-Math.PI/2;ground.position.set(0,-0.02,-40);ground.receiveShadow=true;scene.add(ground);
 var asphaltMatV=new THREE.MeshStandardMaterial({map:asphaltTexV,roughness:.96});
 var asphaltMatH=new THREE.MeshStandardMaterial({map:asphaltTexH,roughness:.96});
 ROADS.forEach(function(r){
  /* vertical roads run from the north edge down to the riverfront */
- var v=new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W,302),asphaltMatV);
- v.rotation.x=-Math.PI/2;v.position.set(r,0.01,-40);v.receiveShadow=true;scene.add(v);
- if(r<=120){var hz=new THREE.Mesh(new THREE.PlaneGeometry(382,ROAD_W),asphaltMatH);
+ var v=new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W,326),asphaltMatV);
+ v.rotation.x=-Math.PI/2;v.position.set(r,0.01,-52);v.receiveShadow=true;scene.add(v);
+ if(r<=120){var hz=new THREE.Mesh(new THREE.PlaneGeometry(470,ROAD_W),asphaltMatH);
  hz.rotation.x=-Math.PI/2;hz.position.set(0,0.012,r);hz.receiveShadow=true;scene.add(hz);}
 });
 /* riverfront promenade road */
-var prom=new THREE.Mesh(new THREE.PlaneGeometry(382,10),asphaltMatH);
+var prom=new THREE.Mesh(new THREE.PlaneGeometry(470,10),asphaltMatH);
 prom.rotation.x=-Math.PI/2;prom.position.set(0,0.01,99);prom.receiveShadow=true;scene.add(prom);
 
 /* lane dashes + zebra crossings merged */
@@ -802,7 +840,7 @@ var dashMat=new THREE.MeshStandardMaterial({color:0xfff0c4,roughness:.7,emissive
 var zebraMat=new THREE.MeshStandardMaterial({color:0xf4efe2,roughness:.8,emissive:0x3d382c,emissiveIntensity:.5});
 var edgeMat=new THREE.MeshStandardMaterial({color:0xe8d9ae,roughness:.75,emissive:0x453d28,emissiveIntensity:.5});
 ROADS.forEach(function(r){
- for(var d=-184;d<=184;d+=6){
+ for(var d=-228;d<=228;d+=6){
   if(ROADS.some(function(o){return Math.abs(d-o)<9.5;}))continue;
   if(d<104){pushGeo('dash',dashMat,new THREE.PlaneGeometry(0.32,3.0),r,0.03,d,0,-Math.PI/2);
    [-3.35,3.35].forEach(function(lo){pushGeo('dash',dashMat,new THREE.PlaneGeometry(0.20,2.2),r+lo,0.029,d,0,-Math.PI/2);});}
@@ -810,9 +848,9 @@ ROADS.forEach(function(r){
    [-3.35,3.35].forEach(function(lo){pushGeo('dash',dashMat,new THREE.PlaneGeometry(2.2,0.20),d,0.029,r+lo,0,-Math.PI/2);});}
  }
  /* solid edge lines between intersections */
- var segs=[],prevEdge=-191;
+ var segs=[],prevEdge=-235;
  ROADS.forEach(function(o){segs.push([prevEdge,o-8.5]);prevEdge=o+8.5;});
- segs.push([prevEdge,191]);
+ segs.push([prevEdge,235]);
  segs.forEach(function(sg){var mid=(sg[0]+sg[1])/2,len=sg[1]-sg[0];
   [-6.1,6.1].forEach(function(off){
    if(mid<104)pushGeo('edge',edgeMat,new THREE.PlaneGeometry(0.22,len),r+off,0.028,mid,0,-Math.PI/2);
@@ -831,15 +869,15 @@ ROADS.forEach(function(r){
 /* curbs */
 ROADS.forEach(function(r){
  [-1,1].forEach(function(side){
-  pushGeo('curb',concreteMat,new THREE.BoxGeometry(0.35,0.16,302),r+side*(ROAD_W/2+0.15),0.08,-40);
-  if(r<=120)pushGeo('curb',concreteMat,new THREE.BoxGeometry(382,0.16,0.35),0,0.08,r+side*(ROAD_W/2+0.15));
+  pushGeo('curb',concreteMat,new THREE.BoxGeometry(0.35,0.16,326),r+side*(ROAD_W/2+0.15),0.08,-52);
+  if(r<=120)pushGeo('curb',concreteMat,new THREE.BoxGeometry(470,0.16,0.35),0,0.08,r+side*(ROAD_W/2+0.15));
  });
 });
 flushBuckets(false,true);
 
 /* puddles reflecting sunset */
 var puddleMat=new THREE.MeshStandardMaterial({color:0xe08a5e,roughness:.06,metalness:.55,transparent:true,opacity:.55,emissive:0x7a3a22,emissiveIntensity:.35});
-for(var pi=0;pi<44;pi++){var pr=pick(ROADS),along=rand(-178,95),off=rand(-5.2,5.2);
+for(var pi=0;pi<54;pi++){var pr=pick(ROADS),along=rand(-222,95),off=rand(-5.2,5.2);
  var pud=new THREE.Mesh(new THREE.CircleGeometry(rand(.6,1.5),20),puddleMat);
  pud.rotation.x=-Math.PI/2;pud.scale.y=rand(.4,.7);
  if(Math.random()<.5)pud.position.set(pr+off,0.035,along);else pud.position.set(along,0.035,pr+off);
@@ -913,38 +951,39 @@ function addShophouse(x,z,ry,w,d,h,opts){
  return {x:x,z:z,ry:ry,front:front,sign:si};
 }
 
-var BLOCK_CENTERS_X=[-142,-100,-60,-20,20,60,100,142];
-var BLOCK_CENTERS_Z=[-142,-100,-60,-20,20,60,100];
+var BLOCK_CENTERS_X=[-186,-142,-100,-60,-20,20,60,100,142,186];
+var BLOCK_CENTERS_Z=[-186,-142,-100,-60,-20,20,60,100];
 var PARK={x:20,z:-20},MARKET={x:-20,z:20},PED={x:-60,z:-60},PARK2={x:60,z:60};
 BLOCK_CENTERS_X.forEach(function(bx){BLOCK_CENTERS_Z.forEach(function(bz){
  if(bx===PARK.x&&bz===PARK.z)return;
  if(bx===MARKET.x&&bz===MARKET.z)return;
  if(bx===PED.x&&bz===PED.z)return;
  if(bx===PARK2.x&&bz===PARK2.z)return;
- var outer=Math.abs(bx)>=100||bz<=-100;
- var newDistrict=Math.abs(bx)===142||bz===-142;
+ var ring2=Math.abs(bx)>=186||bz<=-186;
+ var outer=Math.abs(bx)>=100||bz<=-100||ring2;
+ var newDistrict=Math.abs(bx)===142||bz===-142||ring2;
  var houseOpts=outer?{simple:true}:null;
  /* perimeter shophouses facing streets; block half=14.5, building depth 8 -> center offset 10.5 */
- var offs=[-10.5,-3.5,3.5,10.5];
+ var offs=ring2?[-10.5,0,10.5]:[-10.5,-3.5,3.5,10.5];
  offs.forEach(function(o){
-  var h1=outer?rand(12,24):rand(10,19),w1=rand(6.4,7.2);
+  var h1=ring2?rand(16,30):outer?rand(12,24):rand(10,19),w1=rand(6.4,7.2);
   /* north side faces -z street, south faces +z, west faces -x, east faces +x */
   if(!(bx===-20&&o>0)) addShophouse(bx+o,bz-10.5,Math.PI,w1,8,h1,houseOpts);
-  addShophouse(bx+o,bz+10.5,0,w1,8,outer?rand(12,24):rand(10,19),houseOpts);
+  addShophouse(bx+o,bz+10.5,0,w1,8,ring2?rand(16,30):outer?rand(12,24):rand(10,19),houseOpts);
   /* west/east sides: skip spawn phở frontage */
   var wz=bz+o;
-  addShophouse(bx+10.5,wz,Math.PI/2,w1,8,outer?rand(12,24):rand(10,19),houseOpts);
-  if(!(bx===20&&bz===20&&o===3.5)) addShophouse(bx-10.5,wz,-Math.PI/2,w1,8,outer?rand(12,24):rand(10,19),houseOpts);
+  addShophouse(bx+10.5,wz,Math.PI/2,w1,8,ring2?rand(16,30):outer?rand(12,24):rand(10,19),houseOpts);
+  if(!(bx===20&&bz===20&&o===3.5)) addShophouse(bx-10.5,wz,-Math.PI/2,w1,8,ring2?rand(16,30):outer?rand(12,24):rand(10,19),houseOpts);
  });
  /* inner taller filler */
  if(!outer)addShophouse(bx+rand(-2,2),bz+rand(-2,2),pick([0,Math.PI/2,Math.PI,-Math.PI/2]),rand(9,12),9,rand(17,26));
  /* new outer districts: wide sidewalks with trees, benches and stalls */
  if(newDistrict){
-  for(var ot=0;ot<7;ot++){
+  for(var ot=0;ot<(ring2?4:7);ot++){
    var oa=rand(0,Math.PI*2);
    treeSpots.push({x:bx+Math.cos(oa)*rand(16.5,19.5),z:bz+Math.sin(oa)*rand(16.5,19.5),s:rand(3.4,4.8),type:irand(0,1)});}
-  for(var ob=0;ob<3;ob++)benchSpots.push({x:bx+rand(-18,18),z:bz+(Math.random()<.5?-18.5:18.5),ry:rand(0,6.28)});
-  if(Math.random()<.75){var osx=bx+rand(-14,14),osz=bz+(Math.random()<.5?-18.8:18.8);
+  for(var ob=0;ob<(ring2?2:3);ob++)benchSpots.push({x:bx+rand(-18,18),z:bz+(Math.random()<.5?-18.5:18.5),ry:rand(0,6.28)});
+  if(Math.random()<(ring2?.45:.75)){var osx=bx+rand(-14,14),osz=bz+(Math.random()<.5?-18.8:18.8);
    stallSpots.push({x:osx,z:osz,ry:osz<bz?Math.PI:0,red:Math.random()<.5});
    colliders.push({minX:osx-1.6,maxX:osx+1.6,minZ:osz-1.6,maxZ:osz+1.6});}
  }
@@ -956,9 +995,9 @@ flushBuckets(true,true);
 /* distant towers skyline */
 var towerMat=new THREE.MeshStandardMaterial({map:towerTex,roughness:.4,metalness:.35,emissive:0xffb36b,emissiveMap:towerTex,emissiveIntensity:.32});
 for(var ti=0;ti<40;ti++){
- var ta=rand(0,Math.PI*2),tr=rand(250,430);
+ var ta=rand(0,Math.PI*2),tr=rand(300,470);
  var tx=Math.cos(ta)*tr,tz=Math.sin(ta)*tr-10;
- if(tz>120&&Math.abs(tx)<190)continue; /* keep river open */
+ if(tz>120&&Math.abs(tx)<240)continue; /* keep river open */
  var th=rand(38,110),tw=rand(16,30);
  pushGeo('tower',towerMat,new THREE.BoxGeometry(tw,th,tw),tx,th/2,tz,rand(0,3));
 }
@@ -1164,6 +1203,9 @@ var glitter=new THREE.Mesh(new THREE.PlaneGeometry(150,90),
  new THREE.MeshBasicMaterial({map:cloudTex,color:0xff8a4a,transparent:true,opacity:.20,depthWrite:false,blending:THREE.AdditiveBlending}));
 glitter.rotation.x=-Math.PI/2;glitter.position.set(-16,-0.38,152);scene.add(glitter);
 makeArch(0,103.4,0,'BẾN SÔNG','#1d6e8c','#e8f6ff',9);
+makeArch(208,-60,0,'VÀNH ĐAI ĐÔNG','#c62f22','#ffe9c9',14);
+makeArch(-208,-60,0,'VÀNH ĐAI TÂY','#2456a8','#e8f2ff',14);
+makeArch(0,-208,Math.PI/2,'ĐÔ THỊ BẮC','#1d7a5a','#eafff2',14);
 /* chợ đêm ven sông: night-market stalls + lantern strings along the promenade */
 for(var ns=0;ns<9;ns++){
  var nsx=26+ns*9;
@@ -1178,7 +1220,7 @@ shopPoints.push({x:44,z:97,name:'CHỢ ĐÊM VEN SÔNG'});
 shopPoints.push({x:0,z:100,name:'BẾN SÔNG'});
 
 /* promenade palms + lamps */
-for(var px3=-182;px3<=182;px3+=12){
+for(var px3=-226;px3<=226;px3+=12){
  treeSpots.push({x:px3+rand(-1,1),z:104.6,s:rand(3.8,4.6),type:2});
  if(px3%24===0)lampSpots.push({x:px3,z:103.8,ry:Math.PI});
 }
@@ -1198,7 +1240,7 @@ var wirePts=[];
 var poleMat=new THREE.MeshStandardMaterial({color:0x5a4a3a,roughness:.95});
 ROADS.forEach(function(r){
  var prevL=null,prevR=null;
- for(var d=-184;d<=96;d+=24){
+ for(var d=-232;d<=96;d+=24){
   [[r-6.9,d],[r+6.9,d+12]].forEach(function(pole,idx){
    pushGeo('pole',poleMat,new THREE.CylinderGeometry(0.14,0.18,8.6,8),pole[0],4.3,pole[1]);
    pushGeo('pole',poleMat,new THREE.BoxGeometry(1.7,0.12,0.12),pole[0],8.15,pole[1]);
@@ -1242,7 +1284,7 @@ if(!SOFTWARE_GL)(IS_MOBILE?[[MARKET.x,MARKET.z+6],[0,23.5],[0,100]]
 
 /* traffic lights at 4 central intersections */
 var trafficLights=[];
-[[0,0],[40,0],[-40,0],[0,40],[0,-40],[80,40],[-80,-40],[164,0],[-164,0],[0,-164],[120,-120],[-120,80]].forEach(function(c){
+[[0,0],[40,0],[-40,0],[0,40],[0,-40],[80,40],[-80,-40],[164,0],[-164,0],[0,-164],[120,-120],[-120,80],[208,-80],[-208,-80],[80,-208],[-80,-208],[208,40],[-208,40]].forEach(function(c){
  var g=new THREE.Group();g.position.set(c[0]+7.8,0,c[1]+7.8);scene.add(g);
  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,4.6,8),darkMetalMat);pole.position.y=2.3;pole.castShadow=true;g.add(pole);
  var box=new THREE.Mesh(new THREE.BoxGeometry(0.42,1.15,0.34),new THREE.MeshStandardMaterial({color:0x22242c,roughness:.6}));
@@ -1771,10 +1813,11 @@ var passengerMesh=(function(){
 /* parked scooters along sidewalks */
 var parkedColors=[0x2456a8,0x22242c,0xe8e4da,0x1d7a5a,0xe8a020,0x7a2c6e];
 for(var pk=0;pk<(IS_MOBILE?8:16);pk++){
- var pr2=pick(ROADS),along2=rand(-172,88);
+ var horiz2=Math.random()<.5;
+ var pr2=horiz2?pick(HROADS.filter(function(r){return r<=80;})):pick(ROADS),along2=rand(-216,88);
  if(ROADS.some(function(o){return Math.abs(along2-o)<9;}))continue;
  var ps=buildScooter(new THREE.MeshStandardMaterial({color:parkedColors[pk%parkedColors.length],roughness:.3,metalness:.3}),false);
- if(Math.random()<.5){ps.position.set(pr2+8.2,0,along2);ps.rotation.y=rand(-.3,.3)+(Math.random()<.5?0:Math.PI);}
+ if(!horiz2){ps.position.set(pr2+8.2,0,along2);ps.rotation.y=rand(-.3,.3)+(Math.random()<.5?0:Math.PI);}
  else{ps.position.set(along2,0,pr2+8.2);ps.rotation.y=Math.PI/2+rand(-.3,.3);}
  ps.rotation.z=0.09;mergeScooterParts(ps);scene.add(ps);
 }
@@ -1812,8 +1855,9 @@ function buildWorld(){
   var female=n%2===1,gltf2=female?MODELS.female:MODELS.male;
   if(!gltf2)continue;
   var ch=makeCharacter(gltf2,rand(2.3,2.55),pick([[1,1,1],[1.06,0.92,0.86],[0.90,0.96,1.08],[1.05,1.0,0.84],[0.92,1.05,0.94]]));
-  var road=pick(ROADS),side=Math.random()<.5?-1:1,vertical=Math.random()<.5;
-  var npc={ch:ch,road:road,side:side,vertical:vertical,along:rand(-176,176),
+  var vertical=Math.random()<.5;
+  var road=vertical?pick(ROADS):pick(HROADS),side=Math.random()<.5?-1:1;
+  var npc={ch:ch,road:road,side:side,vertical:vertical,along:vertical?rand(-220,96):rand(-220,220),
    dir:Math.random()<.5?1:-1,speed:rand(1.2,1.8),state:'walk',waitT:0,ph:rand(0,6)};
   scene.add(ch.root);npcs.push(npc);playAnim(ch,'walk');
  }
@@ -1861,8 +1905,9 @@ function buildWorld(){
   [-0.55,0.55].forEach(function(hx){
    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,color:0xffd98a,transparent:true,opacity:.55,depthWrite:false}));
    glow.scale.set(1.5,0.8,1);glow.position.set(hx,0.75,2.15);car.add(glow);});
-  aiCars.push({obj:car,road:pick(ROADS),vertical:Math.random()<.5,dir:Math.random()<.5?1:-1,
-   along:rand(-178,178),speed:rand(8,12),targetSpeed:rand(8,13),lane:3.3,wheelSpin:0,nearMissCd:0});
+  var carVert=Math.random()<.5;
+  aiCars.push({obj:car,road:carVert?pick(ROADS):pick(HROADS),vertical:carVert,dir:Math.random()<.5?1:-1,
+   along:carVert?rand(-222,96):rand(-222,222),speed:rand(8,12),targetSpeed:rand(8,13),lane:3.3,wheelSpin:0,nearMissCd:0});
  }
  /* AI scooters with riders */
  var riderMats=[0xe84a6e,0x3a7bd5,0xffc93c,0x4caf7d,0xf2f2f2,0xff7a3c].map(function(c){
@@ -1882,8 +1927,9 @@ function buildWorld(){
     new THREE.MeshStandardMaterial({color:0x2c3444,roughness:.85}));
    leg.position.set(sd*0.22,0.72,-0.02);leg.rotation.x=1.25;rider.add(leg);});
   mergeScooterParts(sc2);sc2.add(rider);scene.add(sc2);
-  aiScooters.push({obj:sc2,road:pick(ROADS),vertical:Math.random()<.5,dir:Math.random()<.5?1:-1,
-   along:rand(-178,178),speed:rand(7,11),targetSpeed:rand(8,12),lane:rand(4.8,5.8),nearMissCd:0});
+  var scVert=Math.random()<.5;
+  aiScooters.push({obj:sc2,road:scVert?pick(ROADS):pick(HROADS),vertical:scVert,dir:Math.random()<.5?1:-1,
+   along:scVert?rand(-222,96):rand(-222,222),speed:rand(7,11),targetSpeed:rand(8,12),lane:rand(4.8,5.8),nearMissCd:0});
  }
  if(decorDone>=decorTotal)addDecor();
  /* Only let the player in once the character actually exists. */
@@ -2095,10 +2141,10 @@ function startPassengerDeliver(){
  toast('Khách đã lên xe — đi thôi!');
 }
 function startRace(){
- racePoints=[];var pts=[[120,40],[164,-40],[40,-164],[-120,-120],[-164,40]];
+ racePoints=[];var pts=[[208,-40],[80,-208],[-208,-120],[-164,40],[120,80]];
  pts.forEach(function(p){racePoints.push({x:p[0]+rand(-4,4),z:p[1]+rand(-4,4)});});
  raceIndex=0;
- mission={type:'race',x:racePoints[0].x,z:racePoints[0].z,time:100,reward:450000};
+ mission={type:'race',x:racePoints[0].x,z:racePoints[0].z,time:115,reward:450000};
  setObjective('ĐUA CHECKPOINT','Qua 5 cổng sáng khắp thành phố trước khi hết giờ','Mỗi cổng +14 giây · suýt va chạm để ăn combo');
  banner('ĐUA HOÀNG HÔN','5 checkpoint khắp thành phố — mỗi cổng cộng 14 giây',3200);
  marker.position.set(mission.x,0,mission.z);marker.visible=true;
@@ -2257,7 +2303,11 @@ var SHOP_PLOTS=[
  {name:'Đại lộ phía Đông',x:155.8,z:-20,ry:Math.PI/2,rent:350000,traffic:1.62,
   note:'Mặt tiền đại lộ mới, xe cộ qua lại suốt buổi chiều.'},
  {name:'Khu phố mới phía Bắc',x:-20,z:-155.8,ry:Math.PI,rent:400000,traffic:1.7,
-  note:'Khu dân cư mới đông nhất phía bắc thành phố.'}
+  note:'Khu dân cư mới đông nhất phía bắc thành phố.'},
+ {name:'Vành đai phía Đông',x:199.8,z:-60,ry:Math.PI/2,rent:500000,traffic:1.85,
+  note:'Cổng chào vành đai mới, xe cộ và khách vãng lai suốt ngày.'},
+ {name:'Đô thị phía Bắc',x:20,z:-199.8,ry:Math.PI,rent:550000,traffic:1.9,
+  note:'Mặt tiền đô thị mới phía bắc, đông khách nhất thành phố.'}
 ];
 var SHOP_COLORS=[
  {hex:0xc62f22,css:'#c62f22'},{hex:0x1d7a5a,css:'#1d7a5a'},{hex:0x2456a8,css:'#2456a8'},
@@ -2997,7 +3047,10 @@ var DISTRICTS=[
  {name:'Bến sông',x:0,z:100,r:30},
  {name:'Đại lộ phía Đông',x:164,z:-20,r:42},
  {name:'Đại lộ phía Tây',x:-164,z:-20,r:42},
- {name:'Khu phố mới phía Bắc',x:0,z:-164,r:46}
+ {name:'Khu phố mới phía Bắc',x:0,z:-164,r:46},
+ {name:'Vành đai phía Đông',x:208,z:-60,r:50},
+ {name:'Vành đai phía Tây',x:-208,z:-60,r:50},
+ {name:'Đô thị phía Bắc',x:0,z:-208,r:52}
 ];
 var lastDistrict='Phố chính',districtCd=0;
 function checkDistrict(dt){
@@ -3109,9 +3162,9 @@ function collide(pos,radius){
    if(m===left)pos.x=c.minX-radius;else if(m===right)pos.x=c.maxX+radius;
    else if(m===top)pos.z=c.minZ-radius;else pos.z=c.maxZ+radius;}
  }
- pos.x=clamp(pos.x,-186,186);
- if(Math.abs(pos.x)<5.2)pos.z=clamp(pos.z,-186,112);
- else pos.z=clamp(pos.z,-186,101);
+ pos.x=clamp(pos.x,-230,230);
+ if(Math.abs(pos.x)<5.2)pos.z=clamp(pos.z,-230,112);
+ else pos.z=clamp(pos.z,-230,101);
  return hit;
 }
 
@@ -3147,12 +3200,12 @@ function updateVehicle(v,dt,t,isCar){
  /* turn at intersections (only away from player) */
  if(Math.hypot(pp.x-p.x,pp.z-p.z)>38){
   for(var r=0;r<ROADS.length;r++){var cross2=ROADS[r];
-   if((prevAlong-cross2)*(v.along-cross2)<0&&Math.abs(cross2-v.road)>1&&Math.random()<0.4){
+   if((prevAlong-cross2)*(v.along-cross2)<0&&Math.abs(cross2-v.road)>1&&(!v.vertical||cross2<=120)&&Math.random()<0.4){
     var oldRoad=v.road;v.road=cross2;v.along=oldRoad;v.vertical=!v.vertical;
     v.dir=Math.random()<.5?1:-1;break;}}
  }
- if(v.vertical){if(v.along>102)v.along=-187;if(v.along<-187)v.along=101;}
- else{if(v.along>187)v.along=-187;if(v.along<-187)v.along=187;}
+ if(v.vertical){if(v.along>102)v.along=-231;if(v.along<-231)v.along=101;}
+ else{if(v.along>231)v.along=-231;if(v.along<-231)v.along=231;}
  var np=vehiclePos(v);
  v.obj.position.set(np.x,0,np.z);
  v.obj.rotation.y=angLerp(v.obj.rotation.y,np.heading,1-Math.exp(-dt*6));
@@ -3180,14 +3233,14 @@ function updateNPC(npc,dt,t){
  if(npc.state==='wait'){npc.waitT-=dt;if(nearNPC)npc.ch.mixer.update(dt);
   if(npc.waitT<=0){npc.state='walk';playAnim(npc.ch,'walk');}return;}
  npc.along+=npc.dir*npc.speed*dt;
- var npcMax=npc.vertical?100:182;
+ var npcMax=npc.vertical?100:226;
  if(npc.along>npcMax){npc.along=npcMax;npc.dir=-1;}
- if(npc.along<-182){npc.along=-182;npc.dir=1;}
+ if(npc.along<-226){npc.along=-226;npc.dir=1;}
  /* occasional stop at a shop */
  if(Math.random()<dt*0.02){npc.state='wait';npc.waitT=rand(2.5,5);playAnim(npc.ch,'idle');}
  /* turn at intersections */
  for(var r=0;r<ROADS.length;r++){
-  if(Math.abs(npc.along-ROADS[r])<0.4&&Math.random()<dt*0.9){
+  if(Math.abs(npc.along-ROADS[r])<0.4&&(!npc.vertical||ROADS[r]<=120)&&Math.random()<dt*0.9){
    var oldRoad=npc.road;npc.road=ROADS[r];npc.along=oldRoad;npc.vertical=!npc.vertical;
    npc.side=Math.random()<.5?-1:1;npc.dir=Math.random()<.5?1:-1;break;}}
  var x,z,heading;
@@ -3207,7 +3260,7 @@ function updateNPC(npc,dt,t){
 /* ---------- minimap ---------- */
 var mm=el('minimap').getContext('2d');
 function drawMinimap(t){
- var S=296,scale=S/398,cx=S/2,cy=S/2-14;
+ var S=296,scale=S/470,cx=S/2,cy=S/2+22;
  function X(x){return cx+x*scale;}function Y(z){return cy+z*scale;}
  mm.clearRect(0,0,S,S);
  mm.fillStyle='#2e2432';mm.fillRect(0,0,S,S);
@@ -3218,13 +3271,13 @@ function drawMinimap(t){
  mm.fillStyle='#7a4468';mm.fillRect(X(-74.5),Y(-74.5),29*scale,29*scale);
  mm.strokeStyle='#574a63';mm.lineWidth=13.5*scale;mm.lineCap='round';
  ROADS.forEach(function(r){
-  mm.beginPath();mm.moveTo(X(r),Y(-190));mm.lineTo(X(r),Y(104));mm.stroke();
-  if(r<=120){mm.beginPath();mm.moveTo(X(-190),Y(r));mm.lineTo(X(190),Y(r));mm.stroke();}});
- mm.beginPath();mm.moveTo(X(-190),Y(99));mm.lineTo(X(190),Y(99));mm.stroke();
+  mm.beginPath();mm.moveTo(X(r),Y(-232));mm.lineTo(X(r),Y(104));mm.stroke();
+  if(r<=120){mm.beginPath();mm.moveTo(X(-232),Y(r));mm.lineTo(X(232),Y(r));mm.stroke();}});
+ mm.beginPath();mm.moveTo(X(-232),Y(99));mm.lineTo(X(232),Y(99));mm.stroke();
  mm.strokeStyle='rgba(255,217,174,.35)';mm.lineWidth=1;
  ROADS.forEach(function(r){
-  mm.beginPath();mm.moveTo(X(r),Y(-190));mm.lineTo(X(r),Y(104));mm.stroke();
-  if(r<=120){mm.beginPath();mm.moveTo(X(-190),Y(r));mm.lineTo(X(190),Y(r));mm.stroke();}});
+  mm.beginPath();mm.moveTo(X(r),Y(-232));mm.lineTo(X(r),Y(104));mm.stroke();
+  if(r<=120){mm.beginPath();mm.moveTo(X(-232),Y(r));mm.lineTo(X(232),Y(r));mm.stroke();}});
  /* shops */
  mm.fillStyle='rgba(255,179,107,.8)';
  shopPoints.forEach(function(s,i){if(i%3)return;mm.fillRect(X(s.x)-1.5,Y(s.z)-1.5,3,3);});
@@ -5188,7 +5241,10 @@ var LC_TRAVEL=[
  {name:'Phố đi bộ',x:-60,z:-47},
  {name:'Bến sông · Chợ đêm',x:2,z:96},
  {name:'Đại lộ phía Đông',x:158,z:-20},
- {name:'Khu phố mới phía Bắc',x:-14,z:-158}];
+ {name:'Khu phố mới phía Bắc',x:-14,z:-158},
+ {name:'Vành đai phía Đông',x:202,z:-60},
+ {name:'Vành đai phía Tây',x:-202,z:-60},
+ {name:'Đô thị phía Bắc',x:6,z:-202}];
 function lcRenderTravel(){
  var body=lcTravelUI.querySelector('.lcBody');
  body.innerHTML='<div class="hint">Dịch chuyển nhanh khắp thành phố · phí 10.000₫/lượt, xe máy đi theo bạn. Đang có '+fmtMoney(money)+'.</div>'+
@@ -5370,17 +5426,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 <script>
 (function(){
- var b=document.getElementById('menuBtn');if(!b)return;
- b.addEventListener('click',function(e){
+ var b=document.getElementById('menuBtn');
+ function closeMenu(){document.body.classList.remove('menuOpen');if(b)b.textContent='☰';}
+ if(b)b.addEventListener('click',function(e){
   e.stopPropagation();
   var open=document.body.classList.toggle('menuOpen');
   b.textContent=open?'✕':'☰';
   b.setAttribute('aria-label',open?'Đóng menu':'Mở menu');
  });
  document.addEventListener('click',function(e){
-  if(e.target.closest&&e.target.closest('.hudbtn')){
-   document.body.classList.remove('menuOpen');b.textContent='☰';
-  }
+  if(!e.target.closest)return;
+  if(e.target.closest('.hudbtn'))closeMenu();
+  else if(document.body.classList.contains('menuOpen')&&!e.target.closest('#menuBtn'))closeMenu();
+ });
+ /* chat collapses to a 💬 bubble on phones so the thumb zones stay clear */
+ var chat=document.getElementById('mpChat');
+ if(chat&&innerWidth<=640){
+  chat.classList.add('chatClosed');
+  var t=document.createElement('button');t.id='chatToggle';t.textContent='💬';
+  t.setAttribute('aria-label','Mở chat');
+  t.addEventListener('click',function(e){
+   e.stopPropagation();
+   var closed=chat.classList.toggle('chatClosed');
+   t.textContent=closed?'💬':'✕';
+   if(!closed){var inp=document.getElementById('mpInput');if(inp)inp.focus();}
+  });
+  document.body.appendChild(t);
+ }
+ /* tap the minimap to zoom it, tap again to shrink */
+ var mmw=document.getElementById('minimapWrap');
+ if(mmw)mmw.addEventListener('click',function(e){
+  e.stopPropagation();mmw.classList.toggle('big');
  });
 })();
 </script>

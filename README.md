@@ -66,3 +66,11 @@ Chơi khách không cần tài khoản vẫn được.
 - Để đợt sau: mùa/thời tiết, lịch trình NPC đầy đủ cả ngày, minigame câu cá
   bến sông, nhà riêng mua được, chống gian lận tiền phía máy chủ — cần thêm
   thời gian/máy chủ trạng thái, tránh làm nặng bản điện thoại hiện tại.
+
+## Map riêng: Trường PTDTNT Lào Cai
+
+- `school.html` — bản đồ 3D Trường PTDTNT THPT tỉnh Lào Cai (file gốc
+  người dùng cung cấp), đã thêm chế độ góc nhìn thứ ba chơi được: nhân vật
+  học sinh, WASD/joystick, Shift chạy, Space nhảy, kéo chuột xoay camera,
+  va chạm + địa hình theo bản gốc. Vào từ nút 🏫 ở màn hình đầu hoặc menu
+  ☰ trong Laibercity; nút ← Về Laibercity để quay lại thành phố.

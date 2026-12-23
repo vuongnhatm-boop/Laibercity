@@ -104,6 +104,7 @@ canvas.webgl{display:block;width:100%;height:100%}
 #charBtn{top:calc(174px + env(safe-area-inset-top,0px))}
 #shopBtn{top:calc(216px + env(safe-area-inset-top,0px));background:rgba(150,64,10,.72);border-color:rgba(255,205,140,.75)}
 #accountBtn{top:calc(258px + env(safe-area-inset-top,0px))}
+#schoolBtn{top:calc(426px + env(safe-area-inset-top,0px));background:rgba(14,124,134,.78);border-color:rgba(160,240,235,.8)}
 #accountStatus{margin:10px auto 0;max-width:540px;font-size:13px;font-weight:700;color:#ffe3c2;text-shadow:0 1px 6px #000}
 #accountUI{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,16,.55)}
 #accountPanel{width:min(400px,94vw);max-height:92dvh;overflow-y:auto;background:rgba(18,12,24,.94);border:1px solid rgba(255,196,130,.55);border-radius:18px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
@@ -342,6 +343,7 @@ canvas.webgl{display:block;width:100%;height:100%}
  #storyBtn{right:138px;top:calc(196px + env(safe-area-inset-top,0px))!important}
  #histBtn{right:10px;top:calc(196px + env(safe-area-inset-top,0px))!important}
  #travelBtn{right:10px;width:246px;top:calc(238px + env(safe-area-inset-top,0px))!important}
+ #schoolBtn{right:10px;width:246px;top:calc(280px + env(safe-area-inset-top,0px))!important;background:rgba(14,124,134,.92)}
  #mpBadge{left:auto!important;right:62px;top:calc(68px + env(safe-area-inset-top,0px))!important;max-width:36vw}
  #lcOnboard{top:calc(200px + env(safe-area-inset-top,0px))!important}
  #minimapWrap{pointer-events:auto;cursor:pointer;transition:width .2s,height .2s}
@@ -364,6 +366,7 @@ canvas.webgl{display:block;width:100%;height:100%}
  #storyBtn{right:138px;top:calc(180px + env(safe-area-inset-top,0px))!important}
  #histBtn{right:10px;top:calc(180px + env(safe-area-inset-top,0px))!important}
  #travelBtn{right:10px;width:246px;top:calc(218px + env(safe-area-inset-top,0px))!important}
+ #schoolBtn{right:10px;width:246px;top:calc(256px + env(safe-area-inset-top,0px))!important;background:rgba(14,124,134,.92)}
  #mpChat{right:10px}
 }
 </style>
@@ -395,6 +398,7 @@ canvas.webgl{display:block;width:100%;height:100%}
   <button class="hudbtn" id="charBtn">Nhân vật</button>
   <button class="hudbtn" id="shopBtn">Mở hàng quán</button>
   <button class="hudbtn" id="accountBtn">Tài khoản</button>
+  <button class="hudbtn" id="schoolBtn">🏫 Map Trường Lào Cai</button>
   <button id="menuBtn" aria-label="Mở menu">☰</button>
   <div id="bubbles"></div>
   <div id="dialogue" class="plate">
@@ -426,6 +430,7 @@ canvas.webgl{display:block;width:100%;height:100%}
       <button class="ghostbtn" id="designBtn" disabled>Thiết kế nhân vật</button>
       <button class="bigbtn" id="startBtn" disabled>Đang tải thành phố…</button>
       <button class="ghostbtn" id="accountOpenBtn">Tài khoản</button>
+      <button class="ghostbtn" id="schoolOpenBtn">🏫 Map Trường Lào Cai</button>
     </div>
     <div id="accountStatus">Chưa đăng nhập — chơi khách thoải mái, hoặc tạo tài khoản để lưu nhân vật, tiền và hàng quán.</div>
     <div class="credit" id="loadTxt">Model 3D: Kenney (CC0) · Dựng bằng Three.js</div>
@@ -5450,6 +5455,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 <script>
 (function(){
+ ['schoolBtn','schoolOpenBtn'].forEach(function(id){var sb=document.getElementById(id);
+  if(sb)sb.addEventListener('click',function(){location.href='school.html';});});
  var b=document.getElementById('menuBtn');
  function closeMenu(){document.body.classList.remove('menuOpen');if(b)b.textContent='☰';}
  if(b)b.addEventListener('click',function(e){

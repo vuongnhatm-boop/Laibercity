@@ -709,15 +709,15 @@ function sideTexture(base,floors){
   var grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(255,235,200,.12)');grad.addColorStop(1,'rgba(58,38,24,.26)');
   g.fillStyle=grad;g.fillRect(0,0,w,h);noise(g,w,h,850,.045);stains(g,w,h);
   /* painted advertising stripe down one edge, like old phố walls */
-  g.fillStyle='rgba(140,70,52,.42)';g.fillRect(w-58,0,58,h); /* ART_HARMONY_1 */
-  g.fillStyle='rgba(255,233,201,.92)';g.font='900 34px "Segoe UI",Arial,sans-serif';
-  g.textAlign='center';g.save();g.translate(w-27,h/2);g.rotate(Math.PI/2);
-  g.fillText('CÀ PHÊ · PHỞ · BÁNH MÌ',0,12);g.restore();
+  g.fillStyle='rgba(140,86,64,.30)';g.fillRect(w-32,0,32,h); /* QA_FIX_4: slim quiet stripe */
+  g.fillStyle='rgba(255,233,201,.85)';g.font='900 20px "Segoe UI",Arial,sans-serif';
+  g.textAlign='center';g.save();g.translate(w-16,h/2);g.rotate(Math.PI/2);
+  g.fillText('PHỐ NHỎ · CÀ PHÊ',0,7);g.restore(); /* QA_FIX_4 */
   var fh=(h-84)/floors;
-  g.fillStyle='rgba(90,70,50,.55)';g.fillRect(0,0,w-58,10);
+  g.fillStyle='rgba(90,70,50,.55)';g.fillRect(0,0,w-32,10); /* QA_FIX_4 */
   for(var f=0;f<floors;f++){var y=24+f*fh;
-   g.fillStyle='rgba(74,54,38,.45)';g.fillRect(0,y+fh-6,w-58,6);
-   g.fillStyle='rgba(255,244,220,.12)';g.fillRect(0,y+fh-9,w-58,3);
+   g.fillStyle='rgba(74,54,38,.45)';g.fillRect(0,y+fh-6,w-32,6);
+   g.fillStyle='rgba(255,244,220,.12)';g.fillRect(0,y+fh-9,w-32,3);
    for(var col=0;col<2;col++){var wx=30+col*150,ww=86,wy=y+12,wh=fh-36;
     g.fillStyle='rgba(40,30,25,.55)';g.fillRect(wx-4,wy-4,ww+8,wh+8);
     var lit=Math.random()<.28;
@@ -739,7 +739,7 @@ function sideTexture(base,floors){
    }}
   /* ground floor: door + barred window + dark plinth */
   var gy=h-84;
-  g.fillStyle='rgba(50,38,28,.4)';g.fillRect(0,gy,w-58,6);
+  g.fillStyle='rgba(50,38,28,.4)';g.fillRect(0,gy,w-32,6);
   g.fillStyle='#4a3826';g.fillRect(38,gy+12,58,72);
   g.fillStyle='rgba(255,190,110,.85)';g.fillRect(46,gy+20,42,28);
   g.fillStyle='#263d4d';g.fillRect(150,gy+16,110,56);
@@ -842,14 +842,14 @@ for(var fi=0;fi<8;fi++){var floors=irand(3,5);
  facadeMats.push(new THREE.MeshStandardMaterial({map:facadeTexture(FACADE_COLORS[fi],floors,true),roughness:.9,metalness:0}));
  sideMats.push(new THREE.MeshStandardMaterial({map:sideTexture(FACADE_COLORS[fi],floors),roughness:.92,metalness:0}));}
 var signBackMats=[];
-SIGNS.forEach(function(s){var st=signTexture(s);signMats.push(new THREE.MeshStandardMaterial({map:st,roughness:.6,emissive:0xffd9a8,emissiveMap:st,emissiveIntensity:.34}));
+SIGNS.forEach(function(s){var st=signTexture(s);signMats.push(new THREE.MeshStandardMaterial({map:st,roughness:.6,emissive:0xffd9a8,emissiveMap:st,emissiveIntensity:.16})); /* QA_FIX_4: calmer signs */
  signBackMats.push(new THREE.MeshStandardMaterial({color:new THREE.Color(s[1]),roughness:.7}));});
 var roofMat=new THREE.MeshStandardMaterial({map:roofTex,roughness:.85});
 var concreteMat=new THREE.MeshStandardMaterial({color:0xaa9a82,roughness:.95});
 var darkMetalMat=new THREE.MeshStandardMaterial({color:0x2c2f36,roughness:.55,metalness:.6});
 var acMat=new THREE.MeshStandardMaterial({color:0xb9c2c6,roughness:.7,metalness:.25});
 var tankMat=new THREE.MeshStandardMaterial({color:0xb8c4c9,roughness:.35,metalness:.75});
-var awningMats=[0xa34a3a,0x4a7268,0x54627e,0xc08a3e,0x7a5568].map(function(c){
+var awningMats=[0x9c5f4c,0x5f7a6d,0x66707c,0xb08a5a,0x7d6670].map(function(c){ /* QA_FIX_4 muted */
  return new THREE.MeshStandardMaterial({color:c,roughness:.8,side:THREE.DoubleSide});});
 var laundryMats=[0xd98a94,0x7d9dbd,0xf0e6d4,0xe0b96a,0x8fae8b,0xd98d64].map(function(c){
  return new THREE.MeshStandardMaterial({color:c,roughness:.95,side:THREE.DoubleSide});});
@@ -875,7 +875,8 @@ Object.keys(roadTint).forEach(function(c){
 var dashMat=new THREE.MeshStandardMaterial({color:0xfff6d8,roughness:.5,emissive:0x8a7a4a,emissiveIntensity:.22,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 var zebraMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,emissive:0x777268,emissiveIntensity:.2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 var edgeMat=new THREE.MeshStandardMaterial({color:0xffd76b,roughness:.55,emissive:0x6b4d14,emissiveIntensity:.18,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-var bikeMat=new THREE.MeshStandardMaterial({color:0x2e7d68,roughness:.8,emissive:0x063d2c,emissiveIntensity:.12,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+var bikeMat=new THREE.MeshStandardMaterial({color:0x5f7f72,roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); /* QA_FIX_4 muted sage, no emissive */
+var bikeGlyphMat=new THREE.MeshStandardMaterial({color:0xd8cfb8,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 var gutterMat=new THREE.MeshStandardMaterial({color:0x3a3d42,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 var jointMat=new THREE.MeshStandardMaterial({color:0x6a563e,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 var medianMat=new THREE.MeshStandardMaterial({color:0x466f4a,roughness:.98});
@@ -937,24 +938,24 @@ ROADS.forEach(function(r){
  if(cls==='avenue'||cls==='ring'||cls==='new'){
   var bikeOff=roadLane(r,true);
   [-1,1].forEach(function(side){
-   segPlaneV(1.9,r+side*bikeOff,0.036,bikeMat,4.6); /* QA_FIX_3 */
-   segPlaneV(0.22,r+side*(bikeOff-1.06),0.052,zebraMat,4.6);
-   segPlaneV(0.22,r+side*(bikeOff+1.06),0.052,zebraMat,4.6);
-   if(r<=120){segPlaneH(1.9,r+side*bikeOff,0.037,bikeMat,4.6);
-    segPlaneH(0.22,r+side*(bikeOff-1.06),0.052,zebraMat,4.6);
-    segPlaneH(0.22,r+side*(bikeOff+1.06),0.052,zebraMat,4.6);}
+   segPlaneV(1.35,r+side*bikeOff,0.036,bikeMat,4.6); /* QA_FIX_4 narrower */
+   segPlaneV(0.12,r+side*(bikeOff-0.74),0.052,bikeGlyphMat,4.6);
+   segPlaneV(0.12,r+side*(bikeOff+0.74),0.052,bikeGlyphMat,4.6);
+   if(r<=120){segPlaneH(1.35,r+side*bikeOff,0.037,bikeMat,4.6);
+    segPlaneH(0.12,r+side*(bikeOff-0.74),0.052,bikeGlyphMat,4.6);
+    segPlaneH(0.12,r+side*(bikeOff+0.74),0.052,bikeGlyphMat,4.6);}
    /* bicycle glyphs painted in the lane */
-   for(var bg=-196;bg<=196;bg+=28){
+   for(var bg=-196;bg<=196;bg+=42){ /* QA_FIX_4 sparser glyphs */
     if(ROADS.some(function(o){return Math.abs(bg-o)<roadHalf(o)+5;}))continue;
     if(bg<96){[-0.55,0.55].forEach(function(wo){
-      pushGeo('bikeGlyph',zebraMat,new THREE.TorusGeometry(0.3,0.055,6,14),
+      pushGeo('bikeGlyph',bikeGlyphMat,new THREE.TorusGeometry(0.3,0.055,6,14),
        r+side*bikeOff,0.06,bg+wo,0,-Math.PI/2);});
-     pushGeo('bikeGlyph',zebraMat,new THREE.PlaneGeometry(0.14,1.15),
+     pushGeo('bikeGlyph',bikeGlyphMat,new THREE.PlaneGeometry(0.14,1.15),
       r+side*bikeOff,0.06,bg,0,-Math.PI/2);}
     if(r<=120){[-0.55,0.55].forEach(function(wo){
-      pushGeo('bikeGlyph',zebraMat,new THREE.TorusGeometry(0.3,0.055,6,14),
+      pushGeo('bikeGlyph',bikeGlyphMat,new THREE.TorusGeometry(0.3,0.055,6,14),
        bg+wo,0.06,r+side*bikeOff,0,-Math.PI/2);});
-     pushGeo('bikeGlyph',zebraMat,new THREE.PlaneGeometry(1.15,0.14),
+     pushGeo('bikeGlyph',bikeGlyphMat,new THREE.PlaneGeometry(1.15,0.14),
       bg,0.06,r+side*bikeOff,0,-Math.PI/2);}
    }
   });
@@ -1100,6 +1101,11 @@ ROUNDABOUTS.forEach(function(c,ci){
  island.position.set(cx,0.17,cz);island.receiveShadow=true;island.castShadow=true;scene.add(island);
  var rim=new THREE.Mesh(new THREE.TorusGeometry(islandR+0.02,0.13,8,40),concreteMat);
  rim.rotation.x=Math.PI/2;rim.position.set(cx,0.36,cz);scene.add(rim);
+ /* QA_FIX_4: island is solid (octagon of 2 AABBs) but the circulating
+    ring and all four entries stay fully open — no posts in the roadway */
+ var _iw=islandR*0.85,_in=islandR*0.37;
+ colliders.push({minX:cx-_iw,maxX:cx+_iw,minZ:cz-_in,maxZ:cz+_in});
+ colliders.push({minX:cx-_in,maxX:cx+_in,minZ:cz-_iw,maxZ:cz+_iw});
  for(var fi=0;fi<14;fi++){
   var fa=fi/14*Math.PI*2;
   pushGeo('flower'+(fi%4),flowerMats[fi%4],new THREE.SphereGeometry(0.36,8,6),
@@ -1226,27 +1232,28 @@ function addShophouse(x,z,ry,w,d,h,opts){
   pushGeo('tank',tankMat,new THREE.CylinderGeometry(0.85,0.85,1.5,14),p[0],p[1],p[2],ry);}
  if(Math.random()<.4){p=local(rand(-w/3,w/3),h+0.55,rand(-d/3,d/3));
   pushGeo('ac',acMat,new THREE.BoxGeometry(1.1,0.8,0.5),p[0],p[1],p[2],ry);}
- /* sign board */
+ /* sign board QA_FIX_4: capped size, hero sign fully above its awning */
  var si=opts.sign!==undefined?opts.sign:irand(0,SIGNS.length-1);
- p=local(0,4.35,d/2+0.32);
+ var signW=opts.hero?Math.min(w-2.6,5.8):Math.min(w-0.8,4.9),signH=opts.hero?0.95:0.92,signY=opts.hero?4.45:4.5; /* QA_FIX_4 sign clear of frame top */
+ p=local(0,signY,d/2+0.32);
  /* PLAYTEST_FIX_2: plain sign box + textured front plane, so the back
     of the sign no longer shows mirrored lettering */
- pushGeo('signBack'+si,signBackMats[si],new THREE.BoxGeometry(Math.min(w-0.6,6.4),1.15,0.22),p[0],p[1],p[2],ry);
- p=local(0,4.35,d/2+0.44);
- pushGeo('sign'+si,signMats[si],new THREE.PlaneGeometry(Math.min(w-0.6,6.4),1.15),p[0],p[1],p[2],ry);
+ pushGeo('signBack'+si,signBackMats[si],new THREE.BoxGeometry(signW,signH,0.22),p[0],p[1],p[2],ry);
+ p=local(0,signY,d/2+0.44);
+ pushGeo('sign'+si,signMats[si],new THREE.PlaneGeometry(signW,signH),p[0],p[1],p[2],ry);
  /* awning */
- var ai=si%awningMats.length; /* ART_HARMONY_1 */
- p=local(-w/6,3.35,d/2+0.8);
- if(Math.random()<.78)pushGeo('awn'+ai,awningMats[ai],new THREE.BoxGeometry(w*0.72,0.09,1.7),p[0],p[1],p[2],ry,0.32*Math.cos(ry),-0.32*Math.sin(ry));
+ var ai=(si*2+Math.abs(Math.round(x+z)))%awningMats.length; /* QA_FIX_4: awning colour decorrelated from sign */
+ p=local(0,3.28,d/2+0.62);
+ if(opts.hero||Math.random()<.52)pushGeo('awn'+ai,awningMats[ai],new THREE.BoxGeometry(opts.hero?Math.min(w*0.56,4.7):Math.min(w*0.56,3.4),0.09,1.25),p[0],p[1],p[2],ry,0.32*Math.cos(ry),-0.32*Math.sin(ry));
  /* QA_FIX_3: awning+sign band as a camera occluder (merged geometry cannot
     fade per-shop, so the camera must never enter this band at sign height) */
- var _bc=[local(-w/2,0,d/2-0.1),local(w/2,0,d/2-0.1),local(-w/2,0,d/2+1.8),local(w/2,0,d/2+1.8)];
+ var _bc=[local(-w/2,0,d/2-0.1),local(w/2,0,d/2-0.1),local(-w/2,0,d/2+1.45),local(w/2,0,d/2+1.45)]; /* QA_FIX_4 */
  camBlockers.push({minX:Math.min(_bc[0][0],_bc[1][0],_bc[2][0],_bc[3][0]),
   maxX:Math.max(_bc[0][0],_bc[1][0],_bc[2][0],_bc[3][0]),
   minZ:Math.min(_bc[0][2],_bc[1][2],_bc[2][2],_bc[3][2]),
-  maxZ:Math.max(_bc[0][2],_bc[1][2],_bc[2][2],_bc[3][2]),yMin:2.85,yMax:5.05});
+  maxZ:Math.max(_bc[0][2],_bc[1][2],_bc[2][2],_bc[3][2]),yMin:2.7,yMax:5.15}); /* QA_FIX_4 */
  /* balcony slabs + laundry (skipped on the outer ring to keep load fast) */
- var balcFloors=opts.simple?0:Math.max(1,Math.floor(h/3.4)-1);
+ var balcFloors=(opts.simple||opts.hero)?0:Math.max(1,Math.floor(h/3.4)-1); /* QA_FIX_4 */
  for(var bf=0;bf<balcFloors;bf++){
   var by=6.4+bf*3.3;if(by>h-1.4)break;
   p=local(0,by,d/2+0.55);
@@ -1268,7 +1275,7 @@ function addShophouse(x,z,ry,w,d,h,opts){
     two neat slots either side of the door — never past the curb, even on
     the 2.2m old-town sidewalk, and never blocking the shop doorway */
  var front=local(0,0,d/2+1.15);
- if(!opts.simple&&Math.random()<.42){ /* ART_HARMONY_1: breathing room between clusters */
+ if(!opts.simple&&!opts.hero&&Math.random()<.42){ /* QA_FIX_4: hero frontage stays clean */
   var sm=irand(0,2);
   [-w/4,w/4].forEach(function(sx2){
    if(Math.random()<.55)return;
@@ -1278,7 +1285,7 @@ function addShophouse(x,z,ry,w,d,h,opts){
   if(Math.random()<.5)pushGeo('crate',crateMat,new THREE.BoxGeometry(0.85,0.6,0.85),tp[0],tp[1],tp[2],ry);
   if(Math.random()<.22&&opts.sign!==0)parasolSpots.push({x:tp[0],z:tp[2],ry:rand(0,6.28),s:rand(1.8,2.2)});
  }
- if(!opts.simple&&Math.random()<.2){var pp=local(w/2-0.55,0.35,d/2+0.65);
+ if(!opts.simple&&!opts.hero&&Math.random()<.2){var pp=local(w/2-0.55,0.35,d/2+0.65); /* QA_FIX_4 */
   pushGeo('plant',planterMat,new THREE.CylinderGeometry(0.42,0.34,0.7,10),pp[0],pp[1],pp[2],ry);
   pushGeo('leaf',leafMat,new THREE.SphereGeometry(0.46,10,8),pp[0],pp[1]+0.62,pp[2],ry);}
  /* collider (axis aligned approx) */
@@ -1334,7 +1341,7 @@ BLOCK_CENTERS_X.forEach(function(bx){BLOCK_CENTERS_Z.forEach(function(bz){
   addShophouse(bx+o,fz-depth/2,0,w,depth,heightFor(),houseOpts);});
  /* west + east rows (skip the phở hero frontage on block 20,20) */
  row(pattern?shortOffs:longOffs,function(o,w){
-  if(bx===20&&bz===20&&(o===2.75||o===8.25))return;
+  if(bx===20&&bz===20&&(o===-2.75||o===2.75||o===8.25))return; /* QA_FIX_4 hero forecourt: no facade overlap/planter behind Ba Tu */
   var fx=facadeCoord(bx,-1);
   addShophouse(fx+depth/2,bz+o,-Math.PI/2,w,depth,heightFor(),houseOpts);});
  row(pattern?shortOffs:longOffs,function(o,w){
@@ -1362,7 +1369,7 @@ BLOCK_CENTERS_X.forEach(function(bx){BLOCK_CENTERS_Z.forEach(function(bz){
  }
 });});
 /* hero phở quán: east sidewalk of the main avenue, facade x=13.4 */
-var PHO=addShophouse(16.5,23.5,-Math.PI/2,8.4,6.2,13.5,{sign:0});
+var PHO=addShophouse(16.5,23.5,-Math.PI/2,8.4,6.2,13.5,{sign:0,hero:true}); /* QA_FIX_4 */
 /* choose enterable shops across every district; drop doors that ended up
    inside a neighbouring corner building or next to a story-shop door */
 SHOP_CANDIDATES.forEach(function(shop){
@@ -2108,7 +2115,7 @@ function rebuildPlayer(){
 }
 
 /* ---------- detailed scooter (procedural) ---------- */
-var scooterPaint=new THREE.MeshStandardMaterial({color:0xc62f22,roughness:.22,metalness:.35});
+var scooterPaint=new THREE.MeshStandardMaterial({color:0xa8433a,roughness:.28,metalness:.3}); /* QA_FIX_4 muted red */
 function buildScooter(paintMat,detailed){
  var g=new THREE.Group();
  var paint=paintMat||scooterPaint;
@@ -2199,9 +2206,9 @@ function mergeScooterParts(g){
  return g;
 }
 var scooter=mergeScooterParts(buildScooter(scooterPaint,true));
-scooter.position.set(8.3,0,20.2);scooter.rotation.y=Math.PI; /* facing -z? forward is +z local; rotate to face north(-z) */
+scooter.position.set(12.35,0,28.7); /* QA_FIX_4 */scooter.rotation.y=Math.PI; /* facing -z? forward is +z local; rotate to face north(-z) */
 scene.add(scooter);
-var scooterState={x:11.2,z:28.4,heading:Math.PI,speed:0,steer:0,drift:0}; /* PLAYTEST_FIX_2: parked on sidewalk, not bike lane */
+var scooterState={x:12.35,z:28.7,heading:Math.PI,speed:0,steer:0,drift:0}; /* QA_FIX_4: parked by facade, clear of spawn camera axis */
 /* passenger who rides pillion during the chở khách mission */
 var passengerMesh=(function(){
  var g=new THREE.Group();
@@ -2221,7 +2228,7 @@ var passengerMesh=(function(){
 })();
 
 /* parked scooters along sidewalks */
-var parkedColors=[0x2456a8,0x22242c,0xe8e4da,0x1d7a5a,0xe8a020,0x7a2c6e];
+var parkedColors=[0x4a6484,0x2c2f36,0xe3dccb,0x5f7a6d,0xb08a5a,0x7d6670]; /* QA_FIX_4 muted */
 for(var pk=0;pk<(IS_MOBILE?6:16);pk++){
  var horiz2=Math.random()<.5;
  var pr2=horiz2?pick(HROADS.filter(function(r){return r<=80;})):pick(ROADS),along2=rand(-216,88);
@@ -2229,8 +2236,10 @@ for(var pk=0;pk<(IS_MOBILE?6:16);pk++){
  var ps=buildScooter(new THREE.MeshStandardMaterial({color:parkedColors[pk%parkedColors.length],roughness:.3,metalness:.3}),false);
  /* PROP_AUDIT_FIX: parked parallel, centred on the sidewalk band */
  var parkOff=roadHalf(pr2)+roadWalk(pr2)*0.55;
- if(!horiz2){ps.position.set(pr2+parkOff,0,along2);ps.rotation.y=(Math.random()<.5?0:Math.PI);}
- else{ps.position.set(along2,0,pr2+parkOff);ps.rotation.y=Math.PI/2;}
+ var _ppx=horiz2?along2:pr2+parkOff,_ppz=horiz2?pr2+parkOff:along2;
+ if(_ppx>5&&_ppx<21&&_ppz>13&&_ppz<37)continue; /* QA_FIX_4 spawn box clear */
+ if(!horiz2){ps.position.set(_ppx,0,_ppz);ps.rotation.y=(Math.random()<.5?0:Math.PI);}
+ else{ps.position.set(_ppx,0,_ppz);ps.rotation.y=Math.PI/2;}
  ps.rotation.z=0.09;mergeScooterParts(ps);scene.add(ps);
 }
 
@@ -2260,7 +2269,7 @@ function buildWorld(){
 
  /* player character (with the player's chosen look) */
  player=null;rebuildPlayer();
- if(player){player.root.position.set(12.1,0,26.9);player.root.rotation.y=Math.PI;}
+ if(player){player.root.position.set(11.2,0,25.6);player.root.rotation.y=Math.PI;} /* QA_FIX_4 */
  /* NPC pedestrians */
  var npcCount=IS_MOBILE?16:38;
  for(var n=0;n<npcCount;n++){
@@ -2269,13 +2278,22 @@ function buildWorld(){
   var ch=makeCharacter(gltf2,rand(2.3,2.55),pick([[1,1,1],[1.06,0.92,0.86],[0.90,0.96,1.08],[1.05,1.0,0.84],[0.92,1.05,0.94]]));
   var vertical=Math.random()<.5;
   var road=vertical?pick(ROADS):pick(HROADS),side=Math.random()<.5?-1:1;
-  var npc={ch:ch,road:road,side:side,vertical:vertical,along:vertical?rand(-220,96):rand(-220,220),
-   dir:Math.random()<.5?1:-1,speed:rand(1.2,1.8),state:'walk',waitT:0,ph:rand(0,6)};
+  var _along=vertical?rand(-220,96):rand(-220,220),_dir=Math.random()<.5?1:-1;
+  /* QA_FIX_4: never spawn inside an intersection/zebra/median band,
+     and keep the spawn frontage uncrowded */
+  (vertical?HROADS:ROADS).forEach(function(cross){
+   if(Math.abs(_along-cross)<roadHalf(cross)+2.4)
+    _along=cross+_dir*(roadHalf(cross)+2.8);});
+  var _wo=roadHalf(road)+Math.max(0.75,roadWalk(road)*0.34);
+  var _sx=vertical?road+side*_wo:_along,_sz=vertical?_along:road+side*_wo;
+  if(Math.hypot(_sx-11.2,_sz-25.6)<24)_along+=_along<0?58:-58;
+  var npc={ch:ch,road:road,side:side,vertical:vertical,along:_along,
+   dir:_dir,speed:rand(1.2,1.8),state:'walk',waitT:0,ph:rand(0,6)};
   scene.add(ch.root);npcs.push(npc);playAnim(ch,'walk');
  }
  /* named neighbours you can talk to (side quests) + a few bystanders */
  var namedNPCs=[
-  {name:'Bà Tư bán phở',x:11.3,z:20.4,female:true,ry:-1.9,
+  {name:'Bà Tư bán phở',x:11.55,z:21.15,female:true,ry:-1.9, /* QA_FIX_4: clear of planter/awning, in first frame */
    line:'Chiều nay quán đông quá cháu ơi. Cháu nhặt giúp bà 3 ly cà phê đá quanh phố, bà gửi 150.000₫ tiền công nhé?',
    idle:'Phở của bà là ngon nhất phố này đó cháu.'},
   {name:'Chú Ba sửa xe',x:-11.3,z:26.5,female:false,ry:2.6,
@@ -2299,7 +2317,7 @@ function buildWorld(){
   npcs.push({ch:ch2,state:'stand',ph:rand(0,6),speed:0,along:0,road:0,side:1,vertical:true,dir:1,waitT:0});
   talkNPCs.push({name:def.name,x:def.x,z:def.z,line:def.line,idle:def.idle,ch:ch2});
  });
- [[-24,27],[12.3,17.2],[56,52],[-64,-66]].forEach(function(p,i){
+ [[-24,27],[-11.8,18.5],[56,52],[-64,-66]] /* QA_FIX_4: no bystander in spawn sightline */.forEach(function(p,i){
   var gltf4=i%2?MODELS.female:MODELS.male;if(!gltf4)return;
   var ch3=makeCharacter(gltf4,2.45,pick([[1,1,1],[1.06,0.92,0.86],[0.90,0.96,1.08]]));ch3.root.position.set(p[0],0,p[1]);ch3.root.rotation.y=rand(0,6.28);
   scene.add(ch3.root);playAnim(ch3,'idle');
@@ -2310,7 +2328,7 @@ function buildWorld(){
  var carCount=IS_MOBILE?9:17;
  for(var cix=0;cix<carCount;cix++){
   var ct=carTypes[cix%carTypes.length];if(!MODELS[ct])continue;
-  var carTint=ct==='taxi'?[2.1,1.65,0.35]:pick([[1.95,0.52,0.45],[0.45,0.85,2.0],[0.55,1.65,0.85],[2.0,1.05,0.45],[1.75,1.78,1.95],[1.55,0.55,1.75]]);
+  var carTint=ct==='taxi'?[1.05,0.82,0.35]:pick([[0.95,0.88,0.78],[0.55,0.68,0.58],[0.78,0.48,0.38],[0.45,0.55,0.68],[0.85,0.72,0.52],[0.62,0.58,0.66]]); /* QA_FIX_4 no burnt colours */
   var car=prepModel(MODELS[ct].scene.clone(true),true,carTint);
   car.scale.setScalar(1.62);scene.add(car);
   /* headlight glow sprites */
@@ -2322,7 +2340,7 @@ function buildWorld(){
    along:carVert?rand(-222,96):rand(-222,222),speed:rand(8,12),targetSpeed:rand(8,13),lane:3.3,wheelSpin:0,nearMissCd:0});
  }
  /* AI scooters with riders */
- var riderMats=[0xe84a6e,0x3a7bd5,0xffc93c,0x4caf7d,0xf2f2f2,0xff7a3c].map(function(c){
+ var riderMats=[0xb87a8c,0x5a7a9e,0xc2a67f,0x7d8b74,0xe8dcc8,0xa9715a].map(function(c){ /* QA_FIX_4 */
   return new THREE.MeshStandardMaterial({color:c,roughness:.8});});
  for(var sx2=0;sx2<(IS_MOBILE?6:11);sx2++){
   var sc2=buildScooter(new THREE.MeshStandardMaterial({color:parkedColors[sx2%parkedColors.length],roughness:.3,metalness:.3}),false);
@@ -2410,29 +2428,29 @@ function crashSound(){if(!AC)return;var len=AC.sampleRate*0.25,buf=AC.createBuff
 
 /* ---------- game state ---------- */
 var started=false,finished=false,freeRoam=false;
-var playerPos={x:12.1,z:26.9,heading:Math.PI,speed:0}; /* PLAYTEST_FIX_2: spawn on east sidewalk */
+var playerPos={x:11.2,z:25.6,heading:Math.PI,speed:0}; /* QA_FIX_4: spawn axis player->PHO sign, scooter/Ba Tu off-axis */
 var driving=false,money=0,combo=0,comboT=0,deliveries=0,upgradeLevel=0,maxSpeed=28;
 var camYaw=0,camPitch=0.30,camPos=new THREE.Vector3(30,15,48),shake=0;
 var FOODS=['phở bò','bánh mì','cà phê sữa đá','hủ tiếu','trà sữa','cơm tấm'];
 var mission=null,raceIndex=0,racePoints=[];
 var marker=new THREE.Group();scene.add(marker);
-var markerRing=new THREE.Mesh(new THREE.TorusGeometry(2.1,0.13,10,40),
+var markerRing=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.08,10,40), /* QA_FIX_4 */
  new THREE.MeshStandardMaterial({color:0xffd76b,emissive:0xffa63c,emissiveIntensity:1.05,roughness:.4}));
-markerRing.rotation.x=Math.PI/2;markerRing.position.y=0.25;marker.add(markerRing);
-var markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.55,1.15,26,18,1,true),
- new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0.13,depthWrite:false,side:THREE.DoubleSide}));
+markerRing.rotation.x=Math.PI/2;markerRing.position.y=0.16;marker.add(markerRing);
+var markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.55,26,14,1,true),
+ new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0.09,depthWrite:false,side:THREE.DoubleSide})); /* QA_FIX_4 */
 markerBeam.position.y=13;marker.add(markerBeam);
-var markerOrb=new THREE.Mesh(new THREE.SphereGeometry(0.32,18,14),
+var markerOrb=new THREE.Mesh(new THREE.SphereGeometry(0.22,16,12), /* QA_FIX_4 */
  new THREE.MeshStandardMaterial({color:0xffd76b,emissive:0xff9c2c,emissiveIntensity:1.5}));
 markerOrb.position.y=3.4;marker.add(markerOrb);
 marker.visible=false;
 /* side-quest marker (teal) */
 var marker2=new THREE.Group();scene.add(marker2);
-var marker2Ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,0.11,10,36),
+var marker2Ring=new THREE.Mesh(new THREE.TorusGeometry(1.0,0.08,10,36), /* QA_FIX_4 */
  new THREE.MeshStandardMaterial({color:0x6fc7ae,emissive:0x2a7a64,emissiveIntensity:1.0,roughness:.4}));
 marker2Ring.rotation.x=Math.PI/2;marker2Ring.position.y=0.25;marker2.add(marker2Ring);
-var marker2Beam=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.95,22,16,1,true),
- new THREE.MeshBasicMaterial({color:0x7ee8c9,transparent:true,opacity:0.11,depthWrite:false,side:THREE.DoubleSide}));
+var marker2Beam=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.5,22,14,1,true),
+ new THREE.MeshBasicMaterial({color:0x7ee8c9,transparent:true,opacity:0.08,depthWrite:false,side:THREE.DoubleSide})); /* QA_FIX_4 */
 marker2Beam.position.y=11;marker2.add(marker2Beam);
 marker2.visible=false;
 
@@ -2467,14 +2485,14 @@ function updateSmoke(dt){
 /* confetti burst when a mission completes */
 var confetti=null,confettiVel=null,confettiLife=0;
 (function(){
- var N=110,pos=new Float32Array(N*3),col=new Float32Array(N*3);
- var palette=[[1,0.55,0.2],[1,0.85,0.3],[0.9,0.3,0.45],[0.3,0.85,0.6],[0.35,0.6,1]];
+ var N=64,pos=new Float32Array(N*3),col=new Float32Array(N*3); /* QA_FIX_4 */
+ var palette=[[0.93,0.86,0.75],[0.66,0.44,0.35],[0.49,0.55,0.45],[0.76,0.65,0.50],[0.72,0.54,0.35]];
  for(var i=0;i<N;i++){var c=palette[i%palette.length];
   col[i*3]=c[0];col[i*3+1]=c[1];col[i*3+2]=c[2];}
  var geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
- confetti=new THREE.Points(geo,new THREE.PointsMaterial({size:0.34,vertexColors:true,transparent:true,opacity:1,depthWrite:false}));
+ confetti=new THREE.Points(geo,new THREE.PointsMaterial({size:0.22,vertexColors:true,transparent:true,opacity:1,depthWrite:false})); /* QA_FIX_4 */
  confetti.visible=false;scene.add(confetti);
  confettiVel=new Float32Array(N*3);
 })();
@@ -2482,8 +2500,8 @@ function burstConfetti(x,z){
  var pos=confetti.geometry.attributes.position.array;
  for(var i=0;i<pos.length;i+=3){
   pos[i]=x+rand(-0.6,0.6);pos[i+1]=rand(1.2,2.2);pos[i+2]=z+rand(-0.6,0.6);
-  var a=rand(0,6.28),sp=rand(1.5,5.5);
-  confettiVel[i]=Math.cos(a)*sp;confettiVel[i+1]=rand(4.5,8.5);confettiVel[i+2]=Math.sin(a)*sp;
+  var a=rand(0,6.28),sp=rand(1.0,3.2); /* QA_FIX_4 */
+  confettiVel[i]=Math.cos(a)*sp;confettiVel[i+1]=rand(3.5,6.0);confettiVel[i+2]=Math.sin(a)*sp;
  }
  confetti.geometry.attributes.position.needsUpdate=true;
  confetti.visible=true;confettiLife=1.7;confetti.material.opacity=1;
@@ -2515,24 +2533,28 @@ function toast(txt,ms){var t=el('toast');t.textContent=txt;t.style.display='bloc
 function banner(big,small,ms){el('bannerBig').textContent=big;el('bannerSmall').textContent=small||'';
  el('banner').style.display='block';clearTimeout(banner._h);
  banner._h=setTimeout(function(){el('banner').style.display='none';},ms||3000);}
-function setObjective(tag,txt,sub){el('objTag').textContent=tag;el('objTxt').textContent=txt;el('objSub').textContent=sub||'';}
+var _objBase='',_objSubBase=''; /* QA_FIX_4 one objective card, one distance source */
+function setObjective(tag,txt,sub){_objBase=txt;_objSubBase=sub||'';
+ el('objTag').textContent=tag;el('objTxt').textContent=txt;el('objSub').textContent=sub||'';}
 function distTo(x,z){var p=driving?scooterState:playerPos;
  /* QA_FIX_3: inside a shop the room sits off-map (cz=-300); every distance
     readout must use the street door the player entered through */
  if(typeof lc!=='undefined'&&lc.inside&&lc.returnPos)p=lc.returnPos;
  return Math.hypot(x-p.x,z-p.z);}
-function farShop(minD){var cands=shopPoints.filter(function(s){return distTo(s.x,s.z)>minD&&Math.abs(s.x)<182&&s.z<101&&s.z>-182;});
+function farShop(minD,maxD){var cands=shopPoints.filter(function(s){var _d=distTo(s.x,s.z);return _d>minD&&(!maxD||_d<maxD)&&Math.abs(s.x)<182&&s.z<101&&s.z>-182;}); /* QA_FIX_4 capped */
  return cands.length?pick(cands):pick(shopPoints);}
 
 function startPickup(){
  var food=FOODS[deliveries%FOODS.length];
  var spot=deliveries===0?{x:PHO.front[0],z:PHO.front[2],name:'PHỞ BÒ'}:farShop(18);
- mission={type:'pickup',x:spot.x,z:spot.z,food:food,time:0,reward:0};
- setObjective(freeRoam?'ĐƠN TỰ DO':'ĐƠN GIAO HÀNG '+(deliveries+1)+'/3','Nhận '+food+' ở '+spot.name,'Đi tới cột sáng vàng · '+(IS_TOUCH?'bấm nút LÊN XE để lái':'lên xe máy bằng phím E'));
+ mission={type:'pickup',x:spot.x,z:spot.z,food:food,time:0,reward:0,offer:true}; /* QA_FIX_4 offer, not accepted */
+ setObjective(freeRoam?'ĐƠN GỢI Ý · TỰ DO':'ĐƠN GỢI Ý · GIAO HÀNG '+(deliveries+1)+'/3',
+  'Nhận '+food+' ở '+spot.name+' (chưa nhận)',
+  'Lên xe tới điểm vàng rồi bấm E để nhận đơn — chưa đếm giờ');
  marker.position.set(spot.x,0,spot.z);marker.visible=true;
 }
 function startDeliver(){
- var spot=farShop(58),d=distTo(spot.x,spot.z);
+ var spot=deliveries===0?farShop(45,95):farShop(58,150),d=distTo(spot.x,spot.z); /* QA_FIX_4 first order 45-95m, never 153m */
  var time=Math.round(d/7.5)+45,reward= /* PLAYTEST_FIX_2 */Math.round((120000+d*2600)/10000)*10000;
  mission={type:'deliver',x:spot.x,z:spot.z,food:mission.food,time:time,reward:reward,name:spot.name};
  setObjective('GIAO HÀNG','Giao '+mission.food+' tới '+spot.name,'Đúng hạn nhận '+fmtMoney(reward)+' + thưởng thời gian thừa');
@@ -2540,8 +2562,8 @@ function startDeliver(){
  toast('Đã nhận '+mission.food+' — giao ngay kẻo nguội!');
 }
 function startPassenger(){
- mission={type:'passPickup',x:MARKET.x,z:MARKET.z+4,time:0,reward:0};
- setObjective('CHỞ KHÁCH','Đón chị khách ở CHỢ TRUNG TÂM','Chị ấy đang chờ trước cổng chợ, nhớ đội mũ bảo hiểm cho khách');
+ mission={type:'passPickup',x:MARKET.x,z:MARKET.z+4,time:0,reward:0,offer:true}; /* QA_FIX_4 */
+ setObjective('ĐƠN GỢI Ý · CHỞ KHÁCH','Đón chị khách ở CHỢ TRUNG TÂM (chưa nhận)','Lái tới cổng chợ rồi bấm E để đón khách — chưa đếm giờ');
  banner('CÓ KHÁCH ĐẶT XE','Đón khách ở chợ trung tâm',3000);
  marker.position.set(mission.x,0,mission.z);marker.visible=true;
 }
@@ -2616,7 +2638,7 @@ function buyUpgrade(){
  if(upgradeLevel===0){
   if(money<200000){toast('Cần 200.000₫ để sơn xe mới (đang có '+fmtMoney(money)+')');return;}
   money-=200000;upgradeLevel=1;
-  scooterPaint.color.setHex(pick([0x2456c8,0x1d9e6e,0xe8a020,0x7a2c6e,0xe84a6e]));
+  scooterPaint.color.setHex(pick([0x4a6484,0x5f7a6d,0xb08a5a,0x7d6670,0xa9715a])); /* QA_FIX_4 */
   successSound();toast('Xe đã sơn màu mới! Bấm B nữa để tăng tốc (400.000₫)');
  }else if(upgradeLevel===1){
   if(money<400000){toast('Cần 400.000₫ để độ máy (đang có '+fmtMoney(money)+')');return;}
@@ -2726,9 +2748,9 @@ var SHOP_PLOTS=[
  {name:'Đô thị phía Bắc',x:20,z:-195.9,ry:Math.PI,rent:550000,traffic:1.9,
   note:'Mặt tiền đô thị mới phía bắc, đông khách nhất thành phố.'}
 ];
-var SHOP_COLORS=[ /* ART_HARMONY_1 */
- {hex:0xa34a3a,css:'#a34a3a'},{hex:0x4a7268,css:'#4a7268'},{hex:0x54627e,css:'#54627e'},
- {hex:0xc08a3e,css:'#c08a3e'},{hex:0x7a5568,css:'#7a5568'},{hex:0xb87a8c,css:'#b87a8c'}
+var SHOP_COLORS=[ /* QA_FIX_4 muted family */
+ {hex:0x9c5f4c,css:'#9c5f4c'},{hex:0x5f7a6d,css:'#5f7a6d'},{hex:0x66707c,css:'#66707c'},
+ {hex:0xb08a5a,css:'#b08a5a'},{hex:0x7d6670,css:'#7d6670'},{hex:0xa87d84,css:'#a87d84'}
 ];
 var SHOP_CAP=50,shop=null,shopPanelOpen=false,shopHintShown=false,sangConfirm=false;
 var shopDraft={plot:0,type:0,color:0,umbrella:true,name:''};
@@ -2768,7 +2790,7 @@ function coinSound(){beep(1318,0.1,'sine',0.09);beep(1760,0.16,'sine',0.09,0.07)
   g.font='900 40px "Segoe UI",Arial,sans-serif';g.fillText('MẶT BẰNG',w/2,106);});
  SHOP_PLOTS.forEach(function(p,i){
   var g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=p.ry;scene.add(g);
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(2.7,0.09,10,44),
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.6,0.07,10,44), /* QA_FIX_4 */
    new THREE.MeshBasicMaterial({color:0xffa63c,transparent:true,opacity:0.75,depthWrite:false}));
   ring.rotation.x=Math.PI/2;ring.position.set(0,0.1,0.5);g.add(ring);
   var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.3,8),
@@ -2819,16 +2841,16 @@ function buildStallMesh(p){
  [-1.6,1.6].forEach(function(x){add(new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1.62,8),metal),x,0.81,-0.8);});
  for(var bi=0;bi<5;bi++)
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.26,10),
-   mat([0xe84a6e,0x3a7bd5,0xffc93c,0x4caf7d,0xf2f2f2][bi],0.5)),-1.3+bi*0.62,1.79,-0.8);
+   mat([0xa9715a,0x7d8ba0,0xc2a67f,0x7d8b74,0xe8dcc8][bi],0.5)),-1.3+bi*0.62,1.79,-0.8); /* QA_FIX_4 */
  /* poles + striped awning + valance */
  [[-1.7,0.95],[1.7,0.95],[-1.7,-0.95],[1.7,-0.95]].forEach(function(pt){
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,2.95,8),metal),pt[0],1.48,pt[1]);});
  var awnTex=makeTex(256,128,function(gg,w,h){
-  for(var sx=0;sx<8;sx++){gg.fillStyle=sx%2?col.css:'#fff3d9';gg.fillRect(sx*32,0,32,h);}
+  for(var sx=0;sx<8;sx++){gg.fillStyle=sx%3===0?col.css:'#e8dcc4';gg.fillRect(sx*32,0,32,h);} /* QA_FIX_4 cream-dominant stripes */
   gg.fillStyle='rgba(60,30,10,.16)';gg.fillRect(0,h-16,w,16);},2,1);
- var awn=add(new THREE.Mesh(new THREE.BoxGeometry(4.25,0.07,2.75),
+ var awn=add(new THREE.Mesh(new THREE.BoxGeometry(3.7,0.07,2.15), /* QA_FIX_4 */
   new THREE.MeshStandardMaterial({map:awnTex,roughness:0.85,side:THREE.DoubleSide})),0,3.0,0.18,0.17);
- add(new THREE.Mesh(new THREE.BoxGeometry(4.25,0.36,0.06),mainMat),0,2.74,1.5);
+ add(new THREE.Mesh(new THREE.BoxGeometry(3.7,0.24,0.06),mainMat),0,2.8,1.28);
  /* sign board with the shop name */
  var signCanvas=document.createElement('canvas');signCanvas.width=640;signCanvas.height=160;
  var signTex2=new THREE.CanvasTexture(signCanvas);signTex2.colorSpace=THREE.SRGBColorSpace;signTex2.anisotropy=4;
@@ -2847,12 +2869,12 @@ function buildStallMesh(p){
   signTex2.needsUpdate=true;}
  drawSign(p.name);
  var signMat=new THREE.MeshStandardMaterial({map:signTex2,roughness:0.55,emissive:0xffffff,
-  emissiveMap:signTex2,emissiveIntensity:p.led?1.45:0.55});
- add(new THREE.Mesh(new THREE.BoxGeometry(3.9,0.98,0.13),signMat),0,3.62,0.72);
+  emissiveMap:signTex2,emissiveIntensity:p.led?0.85:0.30}); /* QA_FIX_4 */
+ add(new THREE.Mesh(new THREE.BoxGeometry(3.3,0.82,0.13),signMat),0,3.55,0.72);
  [-1.5,1.5].forEach(function(x){add(new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.75,8),metal),x,3.2,0.72);});
  /* string lights along the awning front */
  var lightsMat=new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xffa63c,
-  emissiveIntensity:p.led?2.6:1.5,roughness:0.4});
+  emissiveIntensity:p.led?1.6:0.95,roughness:0.4}); /* QA_FIX_4 */
  var bulbR=p.led?0.095:0.07;
  for(var li=0;li<9;li++){
   var bx=-1.9+li*0.475,by=2.52-Math.sin(li/8*Math.PI)*0.14;
@@ -2860,14 +2882,14 @@ function buildStallMesh(p){
   bulb.castShadow=false;}
  if(p.led){
   var neon=add(new THREE.Mesh(new THREE.BoxGeometry(4.3,0.07,0.07),
-   new THREE.MeshStandardMaterial({color:col.hex,emissive:col.hex,emissiveIntensity:2.4,roughness:0.4})),0,2.95,1.54);
+   new THREE.MeshStandardMaterial({color:col.hex,emissive:col.hex,emissiveIntensity:1.3,roughness:0.4})),0,2.95,1.34); /* QA_FIX_4 */
   neon.castShadow=false;}
  /* menu board */
  var menuCanvas=document.createElement('canvas');menuCanvas.width=280;menuCanvas.height=370;
  var menuTex=new THREE.CanvasTexture(menuCanvas);menuTex.colorSpace=THREE.SRGBColorSpace;menuTex.anisotropy=4;
  function drawMenu(price){
   var gg=menuCanvas.getContext('2d'),w=280,h=370;
-  gg.fillStyle='#fff8ea';gg.fillRect(0,0,w,h);
+  gg.fillStyle='#f3e6cc';gg.fillRect(0,0,w,h); /* QA_FIX_4 */
   gg.fillStyle=col.css;gg.fillRect(0,0,w,74);
   gg.fillStyle='#fff3d9';gg.textAlign='center';gg.textBaseline='middle';
   gg.font='900 36px "Segoe UI",Arial,sans-serif';gg.fillText('THỰC ĐƠN',w/2,38);
@@ -2882,8 +2904,8 @@ function buildStallMesh(p){
   gg.strokeStyle=col.css;gg.lineWidth=8;gg.strokeRect(6,6,w-12,h-12);
   menuTex.needsUpdate=true;}
  drawMenu(p.price);
- var menu=add(new THREE.Mesh(new THREE.BoxGeometry(0.92,1.22,0.07),
-  new THREE.MeshStandardMaterial({map:menuTex,roughness:0.7,emissive:0xffffff,emissiveMap:menuTex,emissiveIntensity:0.28})),
+ var menu=add(new THREE.Mesh(new THREE.BoxGeometry(0.78,1.02,0.07), /* QA_FIX_4 */
+  new THREE.MeshStandardMaterial({map:menuTex,roughness:0.7,emissive:0xffffff,emissiveMap:menuTex,emissiveIntensity:0.12})),
   2.35,0.68,1.75,-0.1,-0.45);
  add(new THREE.Mesh(new THREE.BoxGeometry(0.08,1.3,0.08),darkWood),2.62,0.6,1.5,0.22,-0.45);
  /* type props on the counter */
@@ -3035,7 +3057,7 @@ function leaveShop(npc,text,cls){
  if(text)showBubble(npc,text,cls||'',2600);
 }
 function walkToward(npc,tx,tz,dt,speed){
- var rp=npc.ch.root.position;
+ var rp=npc.ch.root.position;rp.y=0;npc.ch.mixer.timeScale=speed/1.5; /* QA_FIX_4 feet on ground + matched stride */
  var dx=tx-rp.x,dz=tz-rp.z,d=Math.hypot(dx,dz);
  if(d>0.05){
   var step=Math.min(d,speed*dt);
@@ -3495,9 +3517,11 @@ addEventListener('keydown',function(e){
  if(e.code==='KeyR'){var _h=driving?scooterState.heading:playerPos.heading;
   camPitch=driving?0.22:0.26;
   var _t=driving?scooterState:playerPos;
-  var _rp=camPick(_t.x,_t.z,_h+Math.PI,driving?11:6.5,3.4); /* QA_FIX_3: reset to a clear spot, never inside awning/canopy */
-  camYaw=_rp?_rp.ang:_h+Math.PI;
-  camPos.set(_rp?_rp.x:_t.x+Math.sin(camYaw)*7,3.4,_rp?_rp.z:_t.z+Math.cos(camYaw)*7);}
+  /* QA_FIX_4: near spawn, R returns to the tested first-frame azimuth;
+     elsewhere the nearest occluder-free azimuth. camPos glides (step cap). */
+  var _base=(!driving&&Math.hypot(_t.x-11.2,_t.z-25.6)<10)?-0.62:_h+Math.PI;
+  var _rp=camPick(_t.x,_t.z,_base,driving?11:6.5,3.2);
+  camYaw=_rp?_rp.ang:_base;}
  if(e.code==='KeyF')horn();
  if(e.code==='KeyB')buyUpgrade();
  if(e.code==='KeyQ'){if(shopPanelOpen)closeShopPanel();else openShopPanel();}
@@ -3513,17 +3537,17 @@ addEventListener('pointermove',function(e){
   lastPX=e.clientX;lastPY=e.clientY;return;
  }
  camYaw-=(e.clientX-lastPX)*0.0052;
- camPitch=clamp(camPitch+(e.clientY-lastPY)*0.004,0.08,0.62); /* PLAYTEST_FIX_2 */
+ camPitch=clamp(camPitch+(e.clientY-lastPY)*0.004,0.08,0.5); /* QA_FIX_4 stay below balcony band */
  lastPX=e.clientX;lastPY=e.clientY;
 });
 addEventListener('pointerup',function(){dragging=false;});
-renderer.domElement.addEventListener('dblclick',function(){ /* QA_FIX_3 */
+renderer.domElement.addEventListener('dblclick',function(){ /* QA_FIX_4 */
  var _h=driving?scooterState.heading:playerPos.heading;
  camPitch=driving?0.22:0.26;
  var _t=driving?scooterState:playerPos;
- var _rp=camPick(_t.x,_t.z,_h+Math.PI,driving?11:6.5,3.4);
- camYaw=_rp?_rp.ang:_h+Math.PI;
- if(_rp)camPos.set(_rp.x,3.4,_rp.z);});
+ var _base=(!driving&&Math.hypot(_t.x-11.2,_t.z-25.6)<10)?-0.62:_h+Math.PI;
+ var _rp=camPick(_t.x,_t.z,_base,driving?11:6.5,3.2);
+ camYaw=_rp?_rp.ang:_base;});
 addEventListener('pointercancel',function(){dragging=false;});
 
 /* joystick */
@@ -3563,6 +3587,12 @@ function interact(){
   if(plotIdx!==null&&dScooter>=3.4){openShopPanel(plotIdx);return;}
  }
  if(driving){
+  /* QA_FIX_4 deliberate accept: E at the offer point, slow/stopped */
+  if(mission&&(mission.type==='pickup'||mission.type==='passPickup')&&
+     Math.hypot(scooterState.x-mission.x,scooterState.z-mission.z)<4.2){
+   if(Math.abs(scooterState.speed)>3){toast('Giảm tốc rồi bấm E để nhận đơn');return;}
+   completeMission();return;
+  }
   if(Math.abs(scooterState.speed)>3){toast('Giảm tốc rồi mới xuống xe được');return;}
   driving=false;
   playerPos.x=scooterState.x+Math.cos(scooterState.heading)*1.1;
@@ -3677,37 +3707,62 @@ function updateVehicle(v,dt,t,isCar){
 function updateNPC(npc,dt,t){
  var pp0=driving?scooterState:playerPos;
  var rp=npc.ch.root.position;
- var _nr=IS_MOBILE?55:75;var nearNPC=(rp.x-pp0.x)*(rp.x-pp0.x)+(rp.z-pp0.z)*(rp.z-pp0.z)<_nr*_nr;
+ /* QA_FIX_4 mixer budget: full rate near, half rate mid, frozen far.
+    Root y stays 0 in every state — feet always on the ground. */
+ var _d2=(rp.x-pp0.x)*(rp.x-pp0.x)+(rp.z-pp0.z)*(rp.z-pp0.z);
+ var _nr=IS_MOBILE?34:48;var nearNPC=_d2<_nr*_nr;
+ function _mix(){
+  if(nearNPC)npc.ch.mixer.update(dt);
+  else if(_d2<4900&&((frameNo+((npc.ph*10)|0))%2===0))npc.ch.mixer.update(dt*2);}
  if(npc.state==='toShop'||npc.state==='leave'){
-  updateShopCustomer(npc,dt);if(nearNPC)npc.ch.mixer.update(dt);return;}
+  updateShopCustomer(npc,dt);rp.y=0;_mix();return;}
  if(npc.shopCd>0)npc.shopCd-=dt;
- if(npc.state==='stand'){if(nearNPC)npc.ch.mixer.update(dt);return;}
- if(npc.state==='wait'){npc.waitT-=dt;if(nearNPC)npc.ch.mixer.update(dt);
+ if(npc.state==='stand'){rp.y=0;_mix();return;}
+ if(npc.state==='wait'){npc.waitT-=dt;rp.y=0;_mix();
   if(npc.waitT<=0){npc.state='walk';playAnim(npc.ch,'walk');}return;}
- npc.along+=npc.dir*npc.speed*dt;
+ /* QA_FIX_4: turn the corner at intersections — pedestrians stay on
+    sidewalks, never walk/sit on zebra, median or carriageway */
+ var _crossList=npc.vertical?HROADS:ROADS,_turned=false;
+ for(var _cr=0;_cr<_crossList.length;_cr++){
+  var _cross=_crossList[_cr];if(Math.abs(_cross-npc.road)<1)continue;
+  var _band=roadHalf(_cross)+1.7;
+  var _nxt=npc.along+npc.dir*npc.speed*dt;
+  if(Math.abs(npc.along-_cross)>=_band&&Math.abs(_nxt-_cross)<_band){
+   var _wo2=roadHalf(npc.road)+Math.max(0.75,roadWalk(npc.road)*0.34);
+   var _px=npc.vertical?npc.road+npc.side*_wo2:npc.along;
+   var _pz=npc.vertical?npc.along:npc.road+npc.side*_wo2;
+   var _sideOld=npc.side,_dirOld=npc.dir;
+   npc.road=_cross;npc.vertical=!npc.vertical;
+   npc.side=-_dirOld;
+   npc.along=npc.vertical?_pz:_px;
+   npc.dir=_sideOld;
+   _turned=true;break;
+  }
+ }
+ if(!_turned)npc.along+=npc.dir*npc.speed*dt;
  var npcMax=npc.vertical?100:226;
  if(npc.along>npcMax){npc.along=npcMax;npc.dir=-1;}
  if(npc.along<-226){npc.along=-226;npc.dir=1;}
  /* occasional stop at a shop */
  if(Math.random()<dt*0.02){npc.state='wait';npc.waitT=rand(2.5,5);playAnim(npc.ch,'idle');}
- /* turn at intersections */
- for(var r=0;r<ROADS.length;r++){
-  if(Math.abs(npc.along-ROADS[r])<0.4&&(!npc.vertical||ROADS[r]<=120)&&Math.random()<dt*0.9){
-   var oldRoad=npc.road;npc.road=ROADS[r];npc.along=oldRoad;npc.vertical=!npc.vertical;
-   npc.side=Math.random()<.5?-1:1;npc.dir=Math.random()<.5?1:-1;break;}}
+ /* (QA_FIX_4: corner-turn above replaces the old teleport-turn that
+    dropped NPCs onto zebra/median with sliding feet) */
  var x,z,heading;
  /* walk on the street edge (vỉa hè lấn đường) where stalls and stools
     sit, so pedestrians are visible and can step into the player's shop */
  var walkOff=roadHalf(npc.road)+Math.max(0.75,roadWalk(npc.road)*0.34); /* PROP_AUDIT_FIX */
  if(npc.vertical){x=npc.road+npc.side*walkOff;z=npc.along;heading=npc.dir>0?0:Math.PI;}
  else{x=npc.along;z=npc.road+npc.side*walkOff;heading=npc.dir>0?Math.PI/2:-Math.PI/2;}
- /* step aside from player */
+ /* step aside from player — along the sidewalk only, never into the road */
  var pp=driving?scooterState:playerPos;
  var dx=x-pp.x,dz=z-pp.z,d=Math.hypot(dx,dz);
- if(d<1.6&&d>0.01){x+=dx/d*(1.6-d);z+=dz/d*(1.6-d);}
+ if(d<1.6&&d>0.01){
+  if(npc.vertical)z+=(dz>=0?1:-1)*(1.6-d)*0.8;
+  else x+=(dx>=0?1:-1)*(1.6-d)*0.8;}
  npc.ch.root.position.set(x,0,z);
  npc.ch.root.rotation.y=angLerp(npc.ch.root.rotation.y,heading,1-Math.exp(-dt*7));
- if(nearNPC)npc.ch.mixer.update(dt);
+ npc.ch.mixer.timeScale=npc.speed/1.5; /* QA_FIX_4 feet match ground speed */
+ _mix();
 }
 
 /* ---------- minimap ---------- */
@@ -3723,7 +3778,7 @@ function drawMinimap(t){
  mm.fillStyle='#8a6a42';mm.fillRect(X(-34.5),Y(5.5),29*scale,29*scale);
  mm.fillStyle='#7a4468';mm.fillRect(X(-74.5),Y(-74.5),29*scale,29*scale);
  mm.lineCap='round';
- var mmCol={avenue:'#8a7a9e',ring:'#6e84b8',new:'#5e9e7e',district:'#574a63',old:'#9e7250'};
+ var mmCol={avenue:'#7d6f8c',ring:'#5f7396',new:'#5d7d6a',district:'#4e4358',old:'#8a6a4e'}; /* QA_FIX_4 */
  ROADS.forEach(function(r){
   mm.strokeStyle=mmCol[roadClass(r)];mm.lineWidth=roadWidth(r)*scale;
   mm.beginPath();mm.moveTo(X(r),Y(-232));mm.lineTo(X(r),Y(104));mm.stroke();
@@ -3744,14 +3799,11 @@ function drawMinimap(t){
   mm.beginPath();mm.moveTo(X(r),Y(-232));mm.lineTo(X(r),Y(104));mm.stroke();
   if(r<=120){mm.beginPath();mm.moveTo(X(-232),Y(r));mm.lineTo(X(232),Y(r));mm.stroke();}});
  /* shops */
- mm.fillStyle='rgba(255,179,107,.8)';
- shopPoints.forEach(function(s,i){if(i%3)return;mm.fillRect(X(s.x)-1.5,Y(s.z)-1.5,3,3);});
- /* cars */
- mm.fillStyle='#cfe4ff';
- aiCars.forEach(function(v){var p=vehiclePos(v);mm.fillRect(X(p.x)-2,Y(p.z)-2,4,4);});
- /* neighbours + side quest */
- mm.fillStyle='#ffffff';
- talkNPCs.forEach(function(n){mm.beginPath();mm.arc(X(n.x),Y(n.z),2.6,0,7);mm.fill();});
+ mm.fillStyle='rgba(255,196,140,.34)'; /* QA_FIX_4: sparse faint shop dots */
+ shopPoints.forEach(function(s,i){if(i%9)return;mm.fillRect(X(s.x)-1,Y(s.z)-1,2,2);});
+ /* neighbours: small sage dots, no car dots (clutter) */
+ mm.fillStyle='rgba(168,198,168,.85)';
+ talkNPCs.forEach(function(n){if(n.isRoomOwner)return;mm.beginPath();mm.arc(X(n.x),Y(n.z),2.2,0,7);mm.fill();});
  /* rentable plots / the player's own shop */
  if(shop){
   var sp=4.6+Math.sin(t*5)*1.4;
@@ -3773,7 +3825,8 @@ function drawMinimap(t){
  /* player arrow */
  var pp=driving?scooterState:((typeof lc!=='undefined'&&lc&&lc.inside&&lc.returnPos)?lc.returnPos:playerPos),h=driving?scooterState.heading:playerPos.heading; /* PLAYTEST_FIX_2 */
  mm.save();mm.translate(X(pp.x),Y(pp.z));mm.rotate(Math.atan2(Math.sin(h),-Math.cos(h))+Math.PI);
- mm.fillStyle='#ffffff';mm.beginPath();mm.moveTo(0,-8);mm.lineTo(5,6);mm.lineTo(0,3);mm.lineTo(-5,6);mm.closePath();mm.fill();
+  mm.fillStyle='#ffffff';mm.strokeStyle='#33241a';mm.lineWidth=2;
+  mm.beginPath();mm.moveTo(0,-9);mm.lineTo(6,7);mm.lineTo(0,3.5);mm.lineTo(-6,7);mm.closePath();mm.fill();mm.stroke(); /* QA_FIX_4 */
  mm.restore();
 }
 
@@ -3881,10 +3934,10 @@ function startGame(){
  el('startScreen').style.display='none';
  el('hud').style.display='block';
  if(IS_TOUCH)el('touch').style.display='block';
- camYaw=-0.22;camPitch=0.14;camPos.set(10.7,3.1,33.2); /* QA_FIX_3: player + phở sign + Bà Tư in first frame */
+ camYaw=-0.62;camPitch=0.10;camPos.set(7.44,2.85,30.87); /* QA_FIX_4: full player + full PHO sign + Ba Tu, scooter off-axis */
  refreshSideQuest();
  startPickup();
- banner('CHIỀU NAY Ở PHỐ','Quán phở Bà Tư ngay trước mặt — xe máy đậu trên vỉa hè sau lưng',3400);
+ banner('CHIỀU NAY Ở PHỐ','Quán phở Bà Tư ngay trước mặt — xe máy đậu sát mặt tiền bên phải',3400); /* QA_FIX_4 */
 }
 el('startBtn').addEventListener('click',startGame);
 el('creatorDone').addEventListener('click',function(){
@@ -3902,13 +3955,13 @@ el('againBtn').addEventListener('click',function(){
  finished=false;freeRoam=false;money=0;combo=0;comboT=0;deliveries=0;upgradeLevel=0;maxSpeed=28;driving=false;
  sideStage=0;sideActive=false;sideCount=0;passengerMesh.visible=false;resetShop();
  el('speedo').style.display='none';el('btnBrake').style.display='none';el('btnAct').textContent='LÊN XE';
- scooterPaint.color.setHex(0xc62f22);
- playerPos={x:12.1,z:26.9,heading:Math.PI,speed:0};
- scooterState={x:11.2,z:28.4,heading:Math.PI,speed:0,steer:0,drift:0};
+ scooterPaint.color.setHex(0xa8433a); /* QA_FIX_4 */
+ playerPos={x:11.2,z:25.6,heading:Math.PI,speed:0}; /* QA_FIX_4 */
+ scooterState={x:12.35,z:28.7,heading:Math.PI,speed:0,steer:0,drift:0};
  collectibles.forEach(function(c){c.taken=false;c.mesh.visible=true;});
  el('endScreen').style.display='none';el('hud').style.display='block';
  if(IS_TOUCH)el('touch').style.display='block';
- camYaw=-0.22;camPitch=0.14;camPos.set(10.7,3.1,33.2);refreshSideQuest();startPickup(); /* QA_FIX_3 */
+ camYaw=-0.62;camPitch=0.10;camPos.set(7.44,2.85,30.87);refreshSideQuest();startPickup(); /* QA_FIX_4 */
  banner('BUỔI CHIỀU MỚI','Nhận đơn phở đầu tiên',3000);
 });
 
@@ -3930,20 +3983,40 @@ function camBoxT(ax,az,dx,dz,b,pad){
   t0=Math.max(t0,Math.min(tc,td));t1=Math.min(t1,Math.max(tc,td));}
  return t0<t1?[t0,t1]:null;
 }
-function camSegBlocked(ax,az,bx,bz,ay,by){
+function camSegBlocked(ax,az,bx,bz,ay,by){ /* QA_FIX_4 */
  var dx=bx-ax,dz=bz-az,i,t,y;
+ var sx0=Math.min(ax,bx)-0.4,sx1=Math.max(ax,bx)+0.4,sz0=Math.min(az,bz)-0.4,sz1=Math.max(az,bz)+0.4;
  for(i=0;i<colliders.length;i++){var c=colliders[i];
+  if(c.maxX<sx0||c.minX>sx1||c.maxZ<sz0||c.minZ>sz1)continue; /* bbox reject: ~95% fewer slab tests */
   if(c.maxX-c.minX<1.2&&c.maxZ-c.minZ<1.2)continue;
-  if(c.minX>ax+16||c.maxX<ax-16||c.minZ>az+16||c.maxZ<az-16)continue;
+  if(bx>c.minX-0.3&&bx<c.maxX+0.3&&bz>c.minZ-0.3&&bz<c.maxZ+0.3)return true; /* endpoint inside */
   t=camBoxT(ax,az,dx,dz,c,0.32);
   if(t&&t[0]>0.03&&t[0]<0.97)return true;}
  for(i=0;i<camBlockers.length;i++){var b=camBlockers[i];
-  if(b.minX>ax+16||b.maxX<ax-16||b.minZ>az+16||b.maxZ<az-16)continue;
+  if(b.maxX<sx0||b.minX>sx1||b.maxZ<sz0||b.minZ>sz1)continue;
+  if(bx>b.minX&&bx<b.maxX&&bz>b.minZ&&bz<b.maxZ&&by>b.yMin-0.2&&by<b.yMax+0.2)return true;
   t=camBoxT(ax,az,dx,dz,b,0.15);
   if(!t)continue;
   if(t[0]>0.03&&t[0]<0.97){y=ay+(by-ay)*t[0];
    if(y>b.yMin-0.2&&y<b.yMax+0.2)return true;}
   if(t[0]<=0.03&&t[1]>0.97&&by>b.yMin-0.2&&by<b.yMax+0.2)return true;}
+ /* door markers + remote nameplates are occluders too */
+ if(typeof lc!=='undefined'&&lc.doors){
+  var _marks=lc.doors.concat(lc.genericMarker?[lc.genericMarker]:[]);
+  for(i=0;i<_marks.length;i++){var mk=_marks[i];
+   if(!mk.group||!mk.group.visible)continue;
+   var mx=mk.group.position.x,mz=mk.group.position.z;
+   if(Math.abs(mx-ax)>14||Math.abs(mz-az)>14)continue;
+   var mb={minX:mx-0.8,maxX:mx+0.8,minZ:mz-0.8,maxZ:mz+0.8};
+   t=camBoxT(ax,az,dx,dz,mb,0.1);
+   if(t&&t[0]>0.05&&t[0]<0.95){y=ay+(by-ay)*t[0];if(y>0.8&&y<2.3)return true;}}}
+ if(typeof mp!=='undefined'&&mp.remotes){
+  for(var _rid in mp.remotes){var _r=mp.remotes[_rid];
+   var rx2=_r.group.position.x,rz2=_r.group.position.z;
+   if(Math.abs(rx2-ax)>14||Math.abs(rz2-az)>14)continue;
+   var rb={minX:rx2-1.3,maxX:rx2+1.3,minZ:rz2-1.3,maxZ:rz2+1.3};
+   t=camBoxT(ax,az,dx,dz,rb,0.1);
+   if(t&&t[0]>0.05&&t[0]<0.95){y=ay+(by-ay)*t[0];if(y>2.0&&y<3.1)return true;}}}
  if(by<6.2&&typeof treeSpots!=='undefined'){
   var len2=dx*dx+dz*dz;
   for(i=0;i<treeSpots.length;i++){var tr=treeSpots[i];
@@ -3956,7 +4029,7 @@ function camSegBlocked(ax,az,bx,bz,ay,by){
 }
 var _camSide=1,_camDesired=new THREE.Vector3(); /* PERF_QA */
 function camPick(tx,tz,baseAng,dist,y){
- var s=_camSide,offs=[0,0.55*s,-0.55*s,1.1*s,-1.1*s,1.65*s,-1.65*s,2.4*s,-2.4*s,Math.PI];
+ var s=_camSide,offs=[0,0.4*s,-0.4*s,0.8*s,-0.8*s,1.2*s,-1.2*s,1.7*s,-1.7*s,2.3*s,-2.3*s,Math.PI]; /* QA_FIX_4 finer, nearer clear azimuth */
  var dists=[dist,Math.max(3.4,dist*0.78),4.2,3.2];
  for(var di=0;di<dists.length;di++){
   for(var oi=0;oi<offs.length;oi++){
@@ -4042,7 +4115,7 @@ function animate(){
  }
  pulsePlotMarkers(t);
  if(started&&!finished)updateShop(dt,t);
- if(started&&(!IS_MOBILE||frameNo%2===0))updateBubbles();
+ /* QA_FIX_4 bubbles update after lcFrame below */
 
  /* input vector */
  var ix=joyVec.x,iy=joyVec.y;
@@ -4100,8 +4173,10 @@ function animate(){
    if(mission.type!=='pickup'&&mission.type!=='passPickup'){mission.time-=dt;if(mission.time<=0)failMission();}
    /* QA_FIX_3: pickup completes on the scooter only — walking through the
       phở door used to complete it and pop the timed GIAO HÀNG box indoors */
-   if(mission&&distTo(mission.x,mission.z)<(mission.type==='pickup'?2.6:3.6)&&
-      (mission.type!=='pickup'||driving))completeMission();
+   /* QA_FIX_4: pickup/passPickup NEVER auto-accept by proximity —
+      only a deliberate E at the point while driving (see interact) */
+   if(mission&&mission.type!=='pickup'&&mission.type!=='passPickup'&&
+      distTo(mission.x,mission.z)<3.6)completeMission();
   }
   /* collectibles */
   collectibles.forEach(function(c){
@@ -4154,6 +4229,7 @@ function animate(){
  }
  /* marker anim */
  if(marker.visible){markerRing.rotation.z+=dt*1.4;
+  markerBeam.visible=distTo(marker.position.x,marker.position.z)>16; /* QA_FIX_4: no beam column over the sign up close */
   markerOrb.position.y=3.4+Math.sin(t*2.8)*0.35;
   var ms=1+Math.sin(t*3.2)*0.07;markerRing.scale.set(ms,ms,1);}
  if(marker2.visible){marker2Ring.rotation.z-=dt*1.2;
@@ -4193,10 +4269,10 @@ function animate(){
   (function(){
    var ax=target.x,az=target.z,bx=desired.x,bz=desired.z;
    var dx=bx-ax,dz=bz-az,bestT=1;
+   var _sx0=Math.min(ax,bx)-0.4,_sx1=Math.max(ax,bx)+0.4,_sz0=Math.min(az,bz)-0.4,_sz1=Math.max(az,bz)+0.4;
    for(var ci=0;ci<colliders.length;ci++){var c=colliders[ci];
-    if(c.maxX-c.minX<1.2&&c.maxZ-c.minZ<1.2)continue; /* QA_FIX_3: skip only low props */
-    if(Math.max(c.minX-bx,bx-c.maxX,0)>dist+2)continue;
-    if(Math.max(c.minZ-bz,bz-c.maxZ,0)>dist+2)continue;
+    if(c.maxX<_sx0||c.minX>_sx1||c.maxZ<_sz0||c.minZ>_sz1)continue; /* QA_FIX_4 bbox reject */
+    if(c.maxX-c.minX<1.2&&c.maxZ-c.minZ<1.2)continue;
     var t0=0,t1=1,ok=true;
     if(Math.abs(dx)<1e-6){if(ax<c.minX-0.35||ax>c.maxX+0.35)ok=false;}
     else{var ta=(c.minX-0.35-ax)/dx,tb=(c.maxX+0.35-ax)/dx;
@@ -4216,24 +4292,36 @@ function animate(){
    }
    /* QA_FIX_3: stop before the awning/sign band at sign height */
    for(var bi=0;bi<camBlockers.length;bi++){var bb=camBlockers[bi];
-    if(bb.minX>ax+16||bb.maxX<ax-16||bb.minZ>az+16||bb.maxZ<az-16)continue;
+    if(bb.maxX<_sx0||bb.minX>_sx1||bb.maxZ<_sz0||bb.minZ>_sz1)continue; /* QA_FIX_4 */
     var bt=camBoxT(ax,az,dx,dz,bb,0.15);
     if(bt&&bt[0]>0.02&&bt[0]<bestT){
      var by2=1.65+(desired.y-1.65)*bt[0];
      if(by2>bb.yMin-0.2&&by2<bb.yMax+0.2)bestT=bt[0];}}
    if(bestT<1){desired.x=ax+dx*bestT*0.94;desired.z=az+dz*bestT*0.94;
-    desired.y=Math.max(desired.y,2.6);}
-   /* QA_FIX_3: pull-in too close (orbiting into a facade) — swing to the
-      nearest clear azimuth along the street instead of clipping through
-      awning/sign/canopy or swallowing the player */
+    desired.y=Math.max(desired.y,2.85);} /* QA_FIX_4 stay above awning/planter line */
+   /* QA_FIX_4: swing only when truly swallowed, to the nearest clear
+      azimuth; the step cap below glides there instead of jumping */
    var _pd=Math.hypot(desired.x-ax,desired.z-az);
-   if(_pd<(driving?4.2:2.7)){
+   /* QA_FIX_4: pull-in can stop inside the awning band in front of the
+      facade — that still counts as occluded, so swing clear */
+   var _insideOcc=false;
+   for(var _bi2=0;_bi2<camBlockers.length;_bi2++){var _bb2=camBlockers[_bi2];
+    if(desired.x>_bb2.minX-0.1&&desired.x<_bb2.maxX+0.1&&
+       desired.z>_bb2.minZ-0.1&&desired.z<_bb2.maxZ+0.1&&
+       desired.y>_bb2.yMin-0.2&&desired.y<_bb2.yMax+0.2){_insideOcc=true;break;}}
+   if(_pd<(driving?4.2:2.2)||_insideOcc){
     var _pick=camPick(ax,az,Math.atan2(dx,dz),dist,desired.y);
-    if(_pick&&_pick.dist>_pd+0.4){
+    if(_pick&&_pick.dist>_pd+(_insideOcc?0.6:1.2)){
      desired.x=_pick.x;desired.z=_pick.z;
      if(!driving)desired.y=Math.max(desired.y,3.1);}}
   })();
-  camPos.lerp(desired,1-Math.exp(-dt*(driving?5.5:9)));
+  var _prevCamX=camPos.x,_prevCamY=camPos.y,_prevCamZ=camPos.z;
+  camPos.lerp(desired,1-Math.exp(-dt*(driving?5.5:7)));
+  /* QA_FIX_4 damping: cap camera step so azimuth swings glide, never jump */
+  var _stepX=camPos.x-_prevCamX,_stepY=camPos.y-_prevCamY,_stepZ=camPos.z-_prevCamZ;
+  var _stepL=Math.hypot(_stepX,_stepY,_stepZ),_stepMax=dt*(driving?16:11);
+  if(_stepL>_stepMax&&_stepL>0.0001){var _sf=_stepMax/_stepL;
+   camPos.set(_prevCamX+_stepX*_sf,_prevCamY+_stepY*_sf,_prevCamZ+_stepZ*_sf);}
   camera.position.copy(camPos);
   if(shake>0.01){camera.position.x+=rand(-1,1)*shake*0.22;
    camera.position.y+=rand(-1,1)*shake*0.16;shake*=Math.exp(-dt*5);}
@@ -4293,9 +4381,16 @@ function animate(){
    el('btnAct').textContent='LÊN XE';
   }
   else if(driving){
-   el('btnAct').textContent='XUỐNG XE';
-   if(Math.abs(scooterState.speed)<3)
-    promptTxt=IS_TOUCH?'Bấm <b>XUỐNG XE</b> để đi bộ':'Bấm <b>E</b> xuống xe · <b>B</b> nâng cấp · <b>F</b> còi';
+   if(mission&&(mission.type==='pickup'||mission.type==='passPickup')&&
+      Math.hypot(scooterState.x-mission.x,scooterState.z-mission.z)<4.2){
+    el('btnAct').textContent=mission.type==='pickup'?'NHẬN ĐƠN':'ĐÓN KHÁCH';
+    promptTxt=Math.abs(scooterState.speed)>3?'Giảm tốc rồi bấm <b>E</b> để nhận'
+     :(IS_TOUCH?'Bấm <b>'+(mission.type==='pickup'?'NHẬN ĐƠN':'ĐÓN KHÁCH')+'</b>':'Bấm <b>E</b> '+(mission.type==='pickup'?'nhận đơn giao hàng':'đón khách'));
+   }else{
+    el('btnAct').textContent='XUỐNG XE';
+    if(Math.abs(scooterState.speed)<3)
+     promptTxt=IS_TOUCH?'Bấm <b>XUỐNG XE</b> để đi bộ':'Bấm <b>E</b> xuống xe · <b>B</b> nâng cấp · <b>F</b> còi';
+   }
   }
   else el('btnAct').textContent='ĐI BỘ'; /* PLAYTEST_FIX_2 */
   el('btnHorn').style.display=driving?'flex':'none';
@@ -4308,16 +4403,17 @@ function animate(){
    var angTo=Math.atan2(mission.x-pp3.x,mission.z-pp3.z);
    var rel=angTo-(camYaw+Math.PI);
    el('arrow').style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
-   var _adTxt=Math.round(distTo(mission.x,mission.z))+' m';
+   /* QA_FIX_4: card metres and arrow metres are the same distTo() value */
+   var _dm=Math.round(distTo(mission.x,mission.z));
+   var _adTxt=_dm+' m';
    if(el('arrowDist').textContent!==_adTxt)el('arrowDist').textContent=_adTxt;
-   if(mission.type==='pickup'){ /* QA_FIX_3: never tell a seated rider to mount */
-    var _sub=driving?'Đang lái — tới cột sáng vàng để nhận '+mission.food
-     :(IS_TOUCH?'Bấm nút LÊN XE để lái tới cột sáng vàng':'Lên xe máy bằng phím E rồi tới cột sáng vàng');
-    if(el('objSub').textContent!==_sub)el('objSub').textContent=_sub;}
+   var _ot=_objBase+' · còn '+_dm+' m';
+   if(el('objTxt').textContent!==_ot)el('objTxt').textContent=_ot;
   }else el('arrowWrap').style.display='none';
   mmT+=dt;if(mmT>(IS_MOBILE?0.25:0.1)){mmT=0;drawMinimap(t);} /* PERF_QA */
  }
  lcFrame(dt,t);
+ if(started&&(!IS_MOBILE||frameNo%2===0))updateBubbles(); /* QA_FIX_4 after final camera */
  renderer.render(scene,camera);
  }catch(err){
   var d=el('err');d.style.display='block';d.textContent='Lỗi: '+(err&&err.message||err);
@@ -4637,7 +4733,7 @@ function mpNameSprite(name){
  g.fillStyle='#ffe9c9';g.fillText(name,256,66);
  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
- sp.scale.set(2.6,0.65,1);sp.position.y=2.55;
+ sp.scale.set(2.6,0.65,1);sp.position.y=2.55;sp.material.opacity=0.95; /* QA_FIX_4 */
  return sp;
 }
 function mpBuildRemote(p){
@@ -4781,6 +4877,12 @@ function mpFrame(now){
   var k=1-Math.exp(-dt*9);
   r.group.position.x+=(r.tx-r.group.position.x)*k;
   r.group.position.z+=(r.tz-r.group.position.z)*k;
+  /* QA_FIX_4: nameplate fades/shrinks near camera so it never covers signs */
+  if(r.plate){var _pd2=Math.hypot(camera.position.x-r.group.position.x,camera.position.z-r.group.position.z);
+   var _po=clamp((_pd2-3.2)/4.5,0.12,0.95);
+   r.plate.material.opacity=_po;
+   var _ps=0.62+0.38*clamp((_pd2-3.2)/6,0,1);
+   r.plate.scale.set(2.6*_ps,0.65*_ps,1);}
   r.group.rotation.y=angLerp(r.group.rotation.y,r.th,k);
   if(r.bike)r.bike.visible=r.driving;
   r.ch.root.position.y=r.driving?0.62:0;
@@ -4976,18 +5078,22 @@ function lcCheckStory(){
 }
 
 /* ---------- interiors (enterable shops with indoor furniture) ---------- */
+var _lcMatCache={}; /* QA_FIX_4: shared interior materials */
 function lcMat(hex,rough,extra){
+ var key=hex+'|'+(rough===undefined?0.8:rough)+'|'+(extra?JSON.stringify(extra):'');
+ if(_lcMatCache[key])return _lcMatCache[key];
  var m=new THREE.MeshStandardMaterial({color:hex,roughness:rough===undefined?0.8:rough});
- if(extra)for(var k in extra)m[k]=extra[k];return m;
+ if(extra)for(var k in extra)m[k]=extra[k];
+ _lcMatCache[key]=m;return m;
 }
 function lcBox(parent,w,h,d,mat,x,y,z,ry){
  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
  m.position.set(x,y,z);if(ry)m.rotation.y=ry;
- m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+ m.castShadow=false;m.receiveShadow=true;parent.add(m);return m; /* QA_FIX_4 interior: no shadow cast */
 }
 function lcCyl(parent,r1,r2,h,mat,x,y,z,seg){
  var m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg||12),mat);
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+ m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;parent.add(m);return m; /* QA_FIX_4 */
 }
 function lcSignMesh(text,sub,bg,w,h){
  var c=document.createElement('canvas');c.width=640;c.height=160;
@@ -5001,7 +5107,7 @@ function lcSignMesh(text,sub,bg,w,h){
  if(sub){g.font='800 30px "Segoe UI",Arial,sans-serif';g.fillText(sub,320,118);}
  var tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
  var mesh=new THREE.Mesh(new THREE.BoxGeometry(w||4.6,h||1.15,0.14),
-  new THREE.MeshStandardMaterial({map:tex,roughness:0.55,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.5}));
+  new THREE.MeshStandardMaterial({map:tex,roughness:0.55,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.22})); /* QA_FIX_4 calmer signs */
  mesh.castShadow=true;
  return {mesh:mesh,canvas:c,tex:tex,redraw:function(t2,s2,bg2){
   g.fillStyle=bg2||bg;g.fillRect(0,0,640,160);
@@ -5052,10 +5158,16 @@ LC_ROOM_DEFS.forEach(function(d,i){d.cx=-165+i*30;d.cz=-300;});
 function lcBuildRoom(def){
  var g=new THREE.Group();scene.add(g);
  var W=14,D=10,H=3.6,cx=def.cx,cz=def.cz;
- var wallMat=lcMat(def.wall,0.95),trimMat=lcMat(def.color,0.7);
+ /* QA_FIX_4 interior palette: cream/wood/sage/muted terracotta only */
+ var trimHex=new THREE.Color(def.color).lerp(new THREE.Color(0xf3e6cc),0.38).getHex();
+ var rugHex={pho:0xa9715a,gen_food:0xa9715a,cafe:0x7d8b74,gen_cafe:0x7d8b74,market:0xc2a67f,
+  gen_grocery:0xc2a67f,own:0x7d8ba0,remote:0x9a7d8c,gen_fashion:0xb08a94,gen_phone:0x7d8ba0,
+  gen_books:0xc2a67f,gen_services:0x7d8b74}[def.id]||0xa9715a;
+ var wallMat=lcMat(def.wall,0.95),trimMat=lcMat(trimHex,0.7);
+ var ext=[]; /* exterior shell parts: visible=false while inside */
  /* floor + rug */
  lcBox(g,W,0.12,D,lcMat(def.floor,0.9),cx,0.06,cz);
- lcBox(g,6.5,0.05,4.2,lcMat(def.color,0.98),cx,0.14,cz+0.6);
+ lcBox(g,4.6,0.05,2.8,lcMat(rugHex,0.98),cx,0.14,cz+0.6);
  /* walls: back/sides full, front (north, +z) with a door gap in the middle */
  lcBox(g,W,H,0.35,wallMat,cx,H/2,cz-D/2);
  lcBox(g,0.35,H,D,wallMat,cx-W/2,H/2,cz);
@@ -5063,25 +5175,29 @@ function lcBuildRoom(def){
  var seg=(W-2.2)/2;
  var frontL=lcBox(g,seg,H,0.35,wallMat,cx-1.1-seg/2,H/2,cz+D/2);
  var frontR=lcBox(g,seg,H,0.35,wallMat,cx+1.1+seg/2,H/2,cz+D/2);
- lcBox(g,2.2,0.9,0.35,wallMat,cx,H-0.45,cz+D/2); /* lintel over door */
+ var lintel=lcBox(g,2.2,0.9,0.35,wallMat,cx,H-0.45,cz+D/2); /* lintel over door */
+ ext.push(frontL,frontR,lintel);
  /* windows on front wall (glowing) */
  [-4.4,4.4].forEach(function(off){
   var win=lcBox(g,2.6,1.5,0.1,lcMat(0xffd98a,0.25,{emissive:0xffb36b,emissiveIntensity:0.85}),
-   cx+off,1.95,cz+D/2+0.14);win.castShadow=false;
-  lcBox(g,2.8,0.12,0.16,trimMat,cx+off,2.76,cz+D/2+0.14);
-  lcBox(g,2.8,0.12,0.16,trimMat,cx+off,1.14,cz+D/2+0.14);
+   cx+off,1.95,cz+D/2+0.14);win.castShadow=false;ext.push(win);
+  ext.push(lcBox(g,2.8,0.12,0.16,trimMat,cx+off,2.76,cz+D/2+0.14));
+  ext.push(lcBox(g,2.8,0.12,0.16,trimMat,cx+off,1.14,cz+D/2+0.14));
  });
- /* roof (fades when the player is inside) + awning + sign */
- var roofMat=lcMat(0xe6d3ae,0.95,{transparent:true}); /* QA_FIX_3: warm ceiling, not a red-brown mass */
- var roof=lcBox(g,W+1.2,0.28,D+1.2,roofMat,cx,H+0.35,cz);
- lcBox(g,W+0.6,0.5,0.3,trimMat,cx,H+0.05,cz+D/2+0.35);
- var awn=lcBox(g,7.5,0.08,2.0,trimMat,cx,2.95,cz+D/2+1.0);awn.rotation.x=0.28;
- var sign=lcSignMesh(def.name.toUpperCase(),'MỜI VÀO · VÀO ĐƯỢC',def.css,6.4,1.5);
- sign.mesh.position.set(cx,H+1.05,cz+D/2+0.3);g.add(sign.mesh);
+ /* QA_FIX_4: exterior roof/sign/awning/facade are visible=false indoors;
+    a separate sealed cream ceiling shows instead — no sky gap, no sign mass */
+ var roofMat=lcMat(0xe6d3ae,0.95);
+ var roof=lcBox(g,W+1.2,0.28,D+1.2,roofMat,cx,H+0.35,cz);ext.push(roof);
+ var ceiling=lcBox(g,W+0.4,0.14,D+0.4,lcMat(0xf3e6cc,0.95),cx,H+0.07,cz);
+ ceiling.visible=false;
+ ext.push(lcBox(g,W+0.6,0.5,0.3,trimMat,cx,H+0.05,cz+D/2+0.35));
+ var awn=lcBox(g,6.2,0.08,1.5,trimMat,cx,2.95,cz+D/2+0.75);awn.rotation.x=0.28;ext.push(awn);
+ var sign=lcSignMesh(def.name.toUpperCase(),'MỜI VÀO · VÀO ĐƯỢC',def.css,5.2,1.1);
+ sign.mesh.position.set(cx,H+0.95,cz+D/2+0.3);g.add(sign.mesh);ext.push(sign.mesh);
  /* door frame + open door leaf */
- lcBox(g,0.16,2.7,0.44,lcMat(0x5f4630,0.85),cx-1.12,1.35,cz+D/2);
- lcBox(g,0.16,2.7,0.44,lcMat(0x5f4630,0.85),cx+1.12,1.35,cz+D/2);
- var leaf=lcBox(g,1.05,2.6,0.09,lcMat(0x7a4a2c,0.8),cx-1.55,1.3,cz+D/2-0.55,0.9);
+ ext.push(lcBox(g,0.16,2.7,0.44,lcMat(0x5f4630,0.85),cx-1.12,1.35,cz+D/2));
+ ext.push(lcBox(g,0.16,2.7,0.44,lcMat(0x5f4630,0.85),cx+1.12,1.35,cz+D/2));
+ var leaf=lcBox(g,1.05,2.6,0.09,lcMat(0x7a4a2c,0.8),cx-1.55,1.3,cz+D/2-0.55,0.9);ext.push(leaf);
  /* --- interior furniture (đồ trong nhà) --- */
  var wood=lcMat(0x8a6a42,0.9),darkWood=lcMat(0x5f4630,0.9);
  /* counter with glass case + goods */
@@ -5090,7 +5206,7 @@ function lcBuildRoom(def){
  var glass=lcBox(g,3.6,0.62,0.8,lcMat(0xbfe3ea,0.12,{transparent:true,opacity:0.38,metalness:0.2}),
   cx-3.4,1.48,cz-3.4);glass.castShadow=false;
  for(var gi=0;gi<6;gi++)
-  lcCyl(g,0.16,0.16,0.3,lcMat([0xe84a6e,0x3a7bd5,0xffc93c,0x4caf7d,0xff7a3c,0xf2f2f2][gi],0.55),
+  lcCyl(g,0.16,0.16,0.3,lcMat([0xa9715a,0x7d8b74,0xc2a67f,0x8a6a42,0x9c5f4c,0xe8dcc8][gi],0.55), /* QA_FIX_4 */
    cx-4.8+gi*0.56,1.32,cz-3.4,10);
  /* big soup pot / kettle on counter */
  lcCyl(g,0.42,0.38,0.55,lcMat(0xc9d2d8,0.3,{metalness:0.75}),cx-0.6,1.45,cz-3.4,16);
@@ -5098,25 +5214,25 @@ function lcBuildRoom(def){
  /* back shelves with jars/cans */
  [1.7,2.35].forEach(function(sy){
   lcBox(g,7.5,0.09,0.55,wood,cx-2.4,sy,cz-4.55);
-  for(var ji=0;ji<9;ji++)
-   lcCyl(g,0.13,0.13,0.42,lcMat([0xc62f22,0xe8a020,0x1d9e6e,0x2456c8,0xd4608c][ji%5],0.5),
-    cx-5.7+ji*0.82,sy+0.26,cz-4.55,10);
+  for(var ji=0;ji<6;ji++) /* QA_FIX_4 fewer, muted jars */
+   lcCyl(g,0.13,0.13,0.42,lcMat([0xa9715a,0x7d8b74,0xc2a67f,0x8a6a42,0x9c5f4c][ji%5],0.5),
+    cx-5.5+ji*1.25,sy+0.26,cz-4.55,10);
  });
  /* fridge with drinks */
- lcBox(g,1.3,2.3,0.95,lcMat(0xdfe6ea,0.35,{metalness:0.35}),cx+5.6,1.15,cz-4.2);
+ lcBox(g,1.3,2.3,0.95,lcMat(0xcfc8b8,0.35,{metalness:0.35}),cx+5.6,1.15,cz-4.2); /* QA_FIX_4 */
  var fridgeGlass=lcBox(g,1.05,1.7,0.08,lcMat(0x9fd4e8,0.15,{transparent:true,opacity:0.55,emissive:0x6fb7d9,emissiveIntensity:0.35}),
   cx+5.6,1.35,cz-3.7);fridgeGlass.castShadow=false;
  for(var fi=0;fi<4;fi++)
-  lcCyl(g,0.09,0.09,0.34,lcMat([0xc62f22,0x1d9e6e,0xe8a020,0x2456c8][fi],0.45),
+  lcCyl(g,0.09,0.09,0.34,lcMat([0xa9715a,0x7d8b74,0xc2a67f,0x8a6a42][fi],0.45), /* QA_FIX_4 */
    cx+5.25+fi*0.24,1.05,cz-3.78,8);
  /* stove + kettle corner */
  lcBox(g,1.5,0.9,1.0,lcMat(0x3a3f46,0.6,{metalness:0.4}),cx+3.6,0.45,cz-4.25);
  lcCyl(g,0.3,0.34,0.42,lcMat(0xc9d2d8,0.3,{metalness:0.75}),cx+3.35,1.12,cz-4.25,14);
  lcCyl(g,0.22,0.26,0.34,lcMat(0x8c2c1e,0.55),cx+3.95,1.08,cz-4.25,12);
  /* menu board + pictures on back wall */
- var menu=lcSignMesh('THỰC ĐƠN',def.item?def.item+' · '+fmtMoney(def.price):'Hỏi chủ quán nhé','#33241a',3.4,0.95);
- menu.mesh.position.set(cx+2.6,2.55,cz-4.78);g.add(menu.mesh);
- [[-5.6,0xd4608c],[-3.9,0x3a7bd5]].forEach(function(pic){
+ var menu=lcSignMesh('THỰC ĐƠN',def.item?def.item+' · '+fmtMoney(def.price):'Hỏi chủ quán nhé','#33241a',2.6,0.72); /* QA_FIX_4 fits portrait frame */
+ menu.mesh.position.set(cx+2.2,2.6,cz-4.78);g.add(menu.mesh);
+ [[-5.6,0xb08a94],[-3.9,0x7d8ba0]].forEach(function(pic){ /* QA_FIX_4 */
   lcBox(g,1.15,0.9,0.07,lcMat(0x5f4630,0.8),cx+pic[0],2.75,cz-4.8);
   lcBox(g,0.98,0.74,0.09,lcMat(pic[1],0.85),cx+pic[0],2.75,cz-4.79);
  });
@@ -5124,30 +5240,30 @@ function lcBuildRoom(def){
  var seats=[];
  [[-4.3,0.6],[-1.5,0.9],[3.1,0.6],[-2.4,-1.7],[1.6,-1.7]].forEach(function(tp,ti){ /* PROP_AUDIT_FIX: centre aisle door->counter stays clear */
   var tx=cx+tp[0],tz=cz+tp[1];
-  lcCyl(g,0.62,0.62,0.08,lcMat(0xf2ead8,0.7),tx,0.78,tz,18);
+  lcCyl(g,0.62,0.62,0.08,lcMat(0xe3d5ba,0.7),tx,0.78,tz,18); /* QA_FIX_4 */
   lcCyl(g,0.07,0.09,0.78,lcMat(0x6e5a42,0.8),tx,0.39,tz,10);
-  lcCyl(g,0.16,0.13,0.22,lcMat(def.color,0.55),tx+0.25,0.93,tz-0.15,10); /* cup/bowl */
+  lcCyl(g,0.16,0.13,0.22,lcMat(0xe8dcc8,0.55),tx+0.25,0.93,tz-0.15,10); /* QA_FIX_4 cup/bowl */
   [[0,-1.05],[0,1.05],[-1.05,0],[1.05,0]].forEach(function(off,si){
    if(ti%2===0&&si===3)return;
    var sx=tx+off[0],sz=tz+off[1];
-   lcBox(g,0.44,0.1,0.44,lcMat([0x2456c8,0xc62f22,0x1d9e6e][(ti+si)%3],0.6),sx,0.46,sz);
-   lcBox(g,0.36,0.42,0.36,lcMat([0x2456c8,0xc62f22,0x1d9e6e][(ti+si)%3],0.7),sx,0.21,sz);
+   lcBox(g,0.44,0.1,0.44,lcMat([0x7d8b74,0xb08a5a,0x9c5f4c][(ti+si)%3] /* QA_FIX_4 */,0.6),sx,0.46,sz);
+   lcBox(g,0.36,0.42,0.36,lcMat([0x7d8b74,0xb08a5a,0x9c5f4c][(ti+si)%3] /* QA_FIX_4 */,0.7),sx,0.21,sz);
    seats.push({x:sx,z:sz,face:Math.atan2(tx-sx,tz-sz)});
   });
   colliders.push({minX:tx-0.62,maxX:tx+0.62,minZ:tz-0.62,maxZ:tz+0.62});
  });
  /* potted plants + hanging lamps + ceiling fan */
- [[-6.2,3.9],[6.2,3.9]].forEach(function(pp){ /* QA_FIX_3: no green ball beside the counter */
-  lcCyl(g,0.34,0.26,0.55,lcMat(0x9c5a3c,0.9),cx+pp[0],0.28,cz+pp[1],12);
-  var bush=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,10),lcMat(0x2e8b3e,0.95));
-  bush.position.set(cx+pp[0],1.05,cz+pp[1]);bush.castShadow=true;g.add(bush);
+ [[-6.3,4.2],[6.3,4.2]].forEach(function(pp){ /* QA_FIX_4: small corner plants, no view blockers */
+  lcCyl(g,0.26,0.2,0.42,lcMat(0x9c5a3c,0.9),cx+pp[0],0.21,cz+pp[1],12);
+  var bush=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,10),lcMat(0x5f7a5a,0.95));
+  bush.position.set(cx+pp[0],0.72,cz+pp[1]);g.add(bush);
  });
- var lampMat=lcMat(0xffc46b,0.4,{emissive:0xffa63c,emissiveIntensity:2.0});
+ var lampMat=lcMat(0xffc46b,0.4,{emissive:0xffa63c,emissiveIntensity:1.15}); /* QA_FIX_4 small warm pendants */
  [-4,0,4].forEach(function(off){
-  lcCyl(g,0.03,0.03,0.7,lcMat(0x333333,0.7),cx+off,3.25,cz,6);
-  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.21,14,10),lampMat);
-  bulb.position.set(cx+off,2.82,cz);g.add(bulb);
-  lcCyl(g,0.34,0.16,0.24,trimMat,cx+off,3.02,cz,14);
+  lcCyl(g,0.025,0.025,0.55,lcMat(0x333333,0.7),cx+off,3.32,cz,6);
+  var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.15,14,10),lampMat);
+  bulb.position.set(cx+off,2.95,cz);g.add(bulb);
+  lcCyl(g,0.26,0.13,0.2,lcMat(0x8a6a42,0.8),cx+off,3.12,cz,14);
  });
  var fan=new THREE.Group();fan.position.set(cx,3.42,cz+0.4);g.add(fan);
  for(var fb=0;fb<3;fb++){
@@ -5167,14 +5283,10 @@ function lcBuildRoom(def){
  colliders.push({minX:cx-5.4,maxX:cx+0.2,minZ:cz-3.95,maxZ:cz-2.85});
  colliders.push({minX:cx+4.9,maxX:cx+6.3,minZ:cz-4.7,maxZ:cz-3.65});
  colliders.push({minX:cx+2.85,maxX:cx+4.35,minZ:cz-4.75,maxZ:cz-3.75});
- var room={def:def,group:g,sign:sign,menu:menu,roof:roof,roofMat:roofMat,
-  frontMats:[frontL.material,frontR.material],seats:seats,ownerCh:null,ownerSpawned:false,
-  counter:{x:cx-2.6,z:cz-2.1},doorIn:{x:cx,z:cz+D/2-2.8},doorOut:{x:cx,z:cz+D/2+2.2},light:light}; /* INTERIOR_CAM_FIX */
- frontL.material=frontL.material.clone();frontR.material=frontR.material.clone();
- frontL.material.transparent=true;frontR.material.transparent=true;
- awn.material=awn.material.clone();awn.material.transparent=true;
- sign.mesh.material.transparent=true;
- room.frontMats=[frontL.material,frontR.material,awn.material,sign.mesh.material];
+ var room={def:def,group:g,sign:sign,menu:menu,roof:roof,ceiling:ceiling,exterior:ext,
+  seats:seats,ownerCh:null,ownerSpawned:false,
+  counter:{x:cx-2.6,z:cz-2.1},doorIn:{x:cx,z:cz+D/2-2.8},doorOut:{x:cx,z:cz+D/2+2.2},light:light}; /* QA_FIX_4 */
+ g.visible=false; /* QA_FIX_4: only the occupied room renders */
  lc.rooms.push(room);
  return room;
 }
@@ -5183,7 +5295,7 @@ LC_ROOM_DEFS.forEach(lcBuildRoom);
 lc.rooms.forEach(function(room){
  if(!room.def.genericTemplate)return;
  var g=room.group,cx=room.def.cx,cz=room.def.cz,t=room.def.type;
- var cols=[0xe84a6e,0x3a7bd5,0xffc93c,0x4caf7d,0xff7a3c,0x7a2c6e];
+ var cols=[0xb08a94,0x7d8ba0,0xc2a67f,0x7d8b74,0xa9715a,0x9a7d8c]; /* QA_FIX_4 */
  if(t==='fashion'){
   [-5.9,5.9].forEach(function(off){
    lcCyl(g,0.05,0.05,5.6,lcMat(0x9aa6ae,0.35,{metalness:.7}),cx+off,1.75,cz+0.4,8).rotation.x=Math.PI/2;
@@ -5194,25 +5306,25 @@ lc.rooms.forEach(function(room){
   [-6.35,6.35].forEach(function(off){
    [0.7,1.35,2.0].forEach(function(sy){
     lcBox(g,0.5,0.08,6.4,lcMat(0x8a6a42,0.9),cx+off,sy,cz+0.2);
-    for(var i=0;i<11;i++)
-     lcBox(g,0.34,0.52,0.3,lcMat(cols[(i+Math.round(sy*3))%6],0.85),cx+off,sy+0.3,cz-2.6+i*0.56);
+    for(var i=0;i<7;i++) /* QA_FIX_4 fewer shelf boxes */
+     lcBox(g,0.34,0.52,0.3,lcMat(cols[(i+Math.round(sy*3))%6],0.85),cx+off,sy+0.3,cz-2.55+i*0.85);
    });
    colliders.push({minX:cx+off-0.4,maxX:cx+off+0.4,minZ:cz-3,maxZ:cz+3.4});
   });
   if(t==='services')lcBox(g,0.1,1.5,2.2,lcMat(0xbfe3ea,0.12,{metalness:.5,emissive:0x6fb7d9,emissiveIntensity:.3}),cx-6.75,1.7,cz-3.4);
  }else if(t==='phone'){
   [[-3.6,0.4],[2.8,0.4]].forEach(function(tp){
-   lcBox(g,3.4,0.95,1.15,lcMat(0xe8edf2,0.5),cx+tp[0],0.48,cz+tp[1]);
+   lcBox(g,3.4,0.95,1.15,lcMat(0xd8d2c4,0.5),cx+tp[0],0.48,cz+tp[1]); /* QA_FIX_4 */
    for(var i=0;i<5;i++)
-    lcBox(g,0.42,0.08,0.72,lcMat(0x22242c,0.3,{emissive:cols[i%6],emissiveIntensity:.55}),
+    lcBox(g,0.42,0.08,0.72,lcMat(0x22242c,0.3,{emissive:cols[i%6],emissiveIntensity:.3}), /* QA_FIX_4 */
      cx+tp[0]-1.25+i*0.62,1.02,cz+tp[1]);
    colliders.push({minX:cx+tp[0]-1.7,maxX:cx+tp[0]+1.7,minZ:cz+tp[1]-0.6,maxZ:cz+tp[1]+0.6});
   });
  }else if(t==='cafe'){
-  [[-6,2.8],[6,2.8],[-6,-0.5],[6,-0.5]].forEach(function(pp){
-   lcCyl(g,0.36,0.28,0.6,lcMat(0x9c5a3c,0.9),cx+pp[0],0.3,cz+pp[1],12);
-   var bush=new THREE.Mesh(new THREE.SphereGeometry(0.62,12,10),lcMat(0x2e8b3e,0.95));
-   bush.position.set(cx+pp[0],1.15,cz+pp[1]);bush.castShadow=true;g.add(bush);
+  [[-6.2,2.8],[6.2,2.8],[-6.2,-0.5],[6.2,-0.5]].forEach(function(pp){ /* QA_FIX_4 small plants */
+   lcCyl(g,0.28,0.22,0.45,lcMat(0x9c5a3c,0.9),cx+pp[0],0.23,cz+pp[1],12);
+   var bush=new THREE.Mesh(new THREE.SphereGeometry(0.38,12,10),lcMat(0x5f7a5a,0.95));
+   bush.position.set(cx+pp[0],0.78,cz+pp[1]);g.add(bush);
   });
  }
 });
@@ -5220,12 +5332,12 @@ function lcRoom(id){for(var i=0;i<lc.rooms.length;i++)if(lc.rooms[i].def.id===id
 /* door markers in the city (portal doors at NPC shops / own shop / remote shop) */
 function lcDoorMarker(label){
  var g=new THREE.Group();
- var ring=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.08,10,32), /* PLAYTEST_FIX_2: slimmer door marker */
-  lcMat(0xffc46b,0.4,{emissive:0xff8a3c,emissiveIntensity:0.95}));
- ring.rotation.x=Math.PI/2;ring.position.y=0.12;g.add(ring);
- lcCyl(g,0.045,0.045,1.9,lcMat(0x5f4630,0.85),0,0.95,0,8);
- var s=lcSignMesh(label,'BẤM E VÀO QUÁN','#8c3a10',1.9,0.55);
- s.mesh.position.y=2.1;g.add(s.mesh);
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.05,10,32), /* QA_FIX_4: small ring hugging facade, never cuts legs */
+  lcMat(0xffc46b,0.4,{emissive:0xff8a3c,emissiveIntensity:0.8}));
+ ring.rotation.x=Math.PI/2;ring.position.y=0.1;g.add(ring);
+ lcCyl(g,0.04,0.04,1.35,lcMat(0x5f4630,0.85),0,0.68,0,8);
+ var s=lcSignMesh(label,'BẤM E VÀO QUÁN','#8c3a10',1.35,0.42);
+ s.mesh.position.y=1.62;g.add(s.mesh);
  g.visible=false;scene.add(g);
  return {group:g,sign:s,x:0,z:0,roomId:null,label:label};
 }
@@ -5239,6 +5351,15 @@ LC_ROOM_DEFS.forEach(function(def){
 lc.ownDoor=lcDoorMarker('VÀO QUÁN CỦA BẠN');lc.ownDoor.roomId='own';lc.doors.push(lc.ownDoor);
 lc.remoteDoor=lcDoorMarker('VÀO QUÁN');lc.remoteDoor.roomId='remote';lc.doors.push(lc.remoteDoor);
 lc.genericMarker=lcDoorMarker('VÀO QUÁN');lc.genericMarkerShop=null;
+function lcSetRoomInside(room,on){ /* QA_FIX_4: hard visibility, never opacity */
+ room.group.visible=on;
+ room.exterior.forEach(function(m){m.visible=!on;});
+ room.ceiling.visible=on;
+ if(room.light)room.light.visible=on;
+ if(room.ownerCh)room.ownerCh.root.visible=on;
+ if(room.ownerPlate)room.ownerPlate.visible=on;
+}
+var _lcLook=new THREE.Vector3();
 function lcEnterRoom(room,fromDoor){
  if(driving){toast('Xuống xe rồi mới vào quán được nhé');return;}
  var def=room.def;
@@ -5253,17 +5374,15 @@ function lcEnterRoom(room,fromDoor){
  lc.inside=room;lc.sitting=null;
  playerPos.x=room.doorIn.x;playerPos.z=room.doorIn.z;playerPos.heading=Math.PI;playerPos.speed=0;
  camYaw=0;camPitch=0.30;
- /* PLAYTEST_FIX_2: snap to a diagonal interior vantage so the first
-    frame already shows player + counter + owner + tables */
-  /* QA_FIX_3: dollhouse vantage just outside the faded front wall — the
-     old in-room snap sat 2.7m from the player at ceiling height, so frame
-     one was legs + wall. This frames player, counter, owner and tables. */
- camPos.set(room.def.cx+0.6,3.3,room.def.cz+7.6);
+ /* QA_FIX_4 first frame: dollhouse south of the (hidden) facade, below the
+    cream ceiling line — player + counter + owner + tables + full menu in
+    frame on desktop and portrait; lcFrame desired matches this snap */
+ lcSetRoomInside(room,true);
+ camPos.set(room.def.cx,3.55,room.def.cz+8.6);
  camera.position.copy(camPos);
- camera.lookAt(room.def.cx-0.4,0.95,room.def.cz-2.2);
+ _lcLook.set(room.def.cx+0.1,1.0,room.def.cz-2.4);
+ camera.lookAt(_lcLook);
  window.__laiberInside=true;
- room.roofMat.opacity=0.96; /* sealed ceiling: no sky/outside gap */
- room.frontMats.forEach(function(m){m.opacity=0.06;});
  banner(def.name.toUpperCase(),def.genericTemplate&&['fashion','phone','books','services'].indexOf(def.type)>=0
    ?'Vào trong rồi — xem hàng, lại quầy mua, nói chuyện chủ quán. Ra cửa bấm E.'
    :'Vào trong rồi — lại quầy gọi món, ngồi bàn, nói chuyện chủ quán. Ra cửa bấm E.',3400);
@@ -5277,13 +5396,16 @@ function lcEnterRoom(room,fromDoor){
 function lcExitRoom(){
  if(!lc.inside)return;
  var room=lc.inside;
- room.roofMat.opacity=1;
- room.frontMats.forEach(function(m){m.opacity=1;});
+ lcSetRoomInside(room,false); /* QA_FIX_4 */
  lc.inside=null;lc.sitting=null;window.__laiberInside=false;
  if(lc.returnPos){playerPos.x=lc.returnPos.x;playerPos.z=lc.returnPos.z;
   playerPos.heading=lc.returnPos.heading||Math.PI;}
- playerPos.speed=0;camYaw=playerPos.heading+Math.PI;camPitch=0.26;
- camPos.set(playerPos.x+Math.sin(camYaw)*6.5,3.4,playerPos.z+Math.cos(camYaw)*6.5);
+ playerPos.speed=0;camPitch=0.26;
+ /* QA_FIX_4: exit camera picked clear of awning/sign/marker, like R */
+ var _rp=camPick(playerPos.x,playerPos.z,playerPos.heading+Math.PI,6.5,3.2);
+ camYaw=_rp?_rp.ang:playerPos.heading+Math.PI;
+ camPos.set(_rp?_rp.x:playerPos.x+Math.sin(camYaw)*6.5,3.2,_rp?_rp.z:playerPos.z+Math.cos(camYaw)*6.5);
+ camera.position.copy(camPos);camera.lookAt(playerPos.x,1.65,playerPos.z);
  toast('Đã ra khỏi '+room.def.name,1800);
 }
 var LC_SIGN_INFO=[
@@ -5328,6 +5450,7 @@ function lcEnterGeneric(shop){
  room.sign.redraw(info.name.toUpperCase(),'MỜI VÀO · VÀO ĐƯỢC',def.css);
  room.menu.redraw(meta.type==='food'||meta.type==='cafe'?'THỰC ĐƠN':'BẢNG GIÁ',
   meta.item+' · '+fmtMoney(meta.price),'#33241a');
+ if(room.ownerCh)lcSetOwnerPlate(room,def.owner); /* QA_FIX_4 */
  if(room.ownerTalk){
   room.ownerTalk.name=def.owner;
   room.ownerTalk.line='Mời bạn vào '+info.name+'! Xem hàng thoải mái, cần mua gì cứ lại quầy nhé.';
@@ -5482,12 +5605,16 @@ interact=function(){
   if(lc.sitting){lc.sitting=null;toast('Đứng dậy rồi — ăn uống xong xuôi!',1600);return;}
   if(lc.inside){
    var room=lc.inside;
-   if(Math.hypot(playerPos.x-room.doorIn.x,playerPos.z-room.doorIn.z)<2.4){lcExitRoom();return;}
+   /* QA_FIX_4 priority: close seat > counter > exit (standing by a table
+      near the door used to always exit) */
    var seat0=lcNearestSeat();
    var counterD=Math.hypot(playerPos.x-room.counter.x,playerPos.z-room.counter.z);
    var seatD=seat0?Math.hypot(playerPos.x-seat0.x,playerPos.z-seat0.z):99;
-   if(counterD<2.6&&counterD<=seatD){lcBuyMeal(room);return;}
-   var seat=seat0;
+   var doorD=Math.hypot(playerPos.x-room.doorIn.x,playerPos.z-room.doorIn.z);
+   if(seat0&&seatD<1.25&&seatD<=counterD){/* fall through to sit below */}
+   else if(counterD<2.6&&counterD<seatD){lcBuyMeal(room);return;}
+   else if(doorD<2.0){lcExitRoom();return;}
+   var seat=(seat0&&seatD<1.7)?seat0:null;
    if(seat){
     lc.sitting=seat;playerPos.x=seat.x;playerPos.z=seat.z;playerPos.heading=seat.face;playerPos.speed=0;
     lc.flags.sat=true;toast('Ngồi xuống bàn rồi — nghỉ chân ngắm quán. Bấm E để đứng dậy.',3000);
@@ -5532,7 +5659,7 @@ function lcMakeCrate(x,z,color){
  var c={g:g,x:x,z:z,vx:0,vz:0,rot:rand(0,6.28),spin:0};
  lc.crates.push(c);return c;
 }
-[[-12.2,24.5],[-12.2,25.6],[-11,25.6],[12.2,17.5],[12.2,16.3],[-52,-52],
+[[-12.2,24.5],[-12.2,25.6],[-11,25.6],[12.4,33.8],[12.4,35.0],[-52,-52], /* QA_FIX_4: crates clear of pho door */
  [64,52],[66,106.5],[14,106.5],[-29.8,-12]].forEach(function(p,i){ /* PROP_AUDIT_FIX */
  lcMakeCrate(p[0],p[1],[0x8a6a42,0x9c7a4a,0x7a5a38][i%3]);
 });
@@ -5613,7 +5740,7 @@ function lcPhysics(dt){
   lc.jumpV-=13.5*dt;lc.jumpY+=lc.jumpV*dt;
   if(lc.jumpY<=0){lc.jumpY=0;lc.jumpV=0;shake=Math.min(1,shake+0.12);}
  }
- if(player&&!driving&&!creatorOpen)player.root.position.y=lc.jumpY+(lc.sitting?-0.42:0); /* QA_FIX_3: seated height on the stool */
+ if(player&&!driving&&!creatorOpen)player.root.position.y=lc.jumpY+(lc.sitting?-0.30:0); /* QA_FIX_4 hips on stool top */
  /* eaten buff: run a bit faster */
  if(!driving&&playerPos.speed>0.3&&lcNow()<lc.buffUntil){
   playerPos.x+=Math.sin(playerPos.heading)*1.15*dt;
@@ -5673,16 +5800,27 @@ applySave=function(save){
 };
 
 /* ---------- per-frame expansion update (called inside animate) ---------- */
+function lcSetOwnerPlate(room,name){ /* QA_FIX_4 readable owner nameplate */
+ if(room.ownerPlate){scene.remove(room.ownerPlate);room.ownerPlate=null;}
+ if(!room.ownerCh||!name)return;
+ var plate=mpNameSprite(name);
+ plate.scale.set(1.7,0.42,1);
+ plate.position.set(room.ownerCh.root.position.x,2.02,room.ownerCh.root.position.z);
+ plate.visible=(lc.inside===room);
+ scene.add(plate);room.ownerPlate=plate;
+}
 function lcSpawnOwners(){
  lc.rooms.forEach(function(room){
   if(room.ownerSpawned||!room.def.owner)return;
   var gltf=MODELS[room.def.female?'female':'male'];if(!gltf)return;
   room.ownerSpawned=true;
   var ch=makeCharacter(gltf,2.45,pick([[1,1,1],[1.06,0.92,0.86],[0.9,0.96,1.08]]));
-  var ox=room.def.cx-1.05,oz=room.def.cz-4.05; /* QA_FIX_3: owner clear of the glass case, visible in first frame */
+  var ox=room.def.cx+0.95,oz=room.def.cz-3.55; /* QA_FIX_4: owner full-body beside counter end, by the menu */
   ch.root.position.set(ox,0,oz);ch.root.rotation.y=0;
+  ch.root.visible=(lc.inside===room);
   scene.add(ch.root);playAnim(ch,'idle');
   room.ownerCh=ch;
+  lcSetOwnerPlate(room,room.def.owner);
   npcs.push({ch:ch,state:'stand',ph:rand(0,6),speed:0,along:0,road:0,side:1,vertical:true,dir:1,waitT:0});
   var idle={
    'Bà Tư bán phở':'Vào trong ngồi đi cháu, phở nóng hổi đây. Quầy kia, gọi một tô nhé!',
@@ -5773,11 +5911,13 @@ function lcFrame(dt,t){
   lc.doors.forEach(function(d){
    if(d.group.visible){d.group.children[0].rotation.z+=dt*1.6;
     var _md=Math.hypot(camera.position.x-d.x,camera.position.z-d.z);
-    d.group.scale.setScalar(_md<2.6?0.45:1);} /* QA_FIX_3 */
+    var _ms=clamp((_md-2.0)/5,0.45,1); /* QA_FIX_4 smooth shrink near camera */
+    d.group.scale.setScalar(d.group.scale.x+(_ms-d.group.scale.x)*Math.min(1,dt*7));}
   });
   if(lc.genericMarker&&lc.genericMarker.group.visible){
    var _gm=Math.hypot(camera.position.x-lc.genericMarker.group.position.x,camera.position.z-lc.genericMarker.group.position.z);
-   lc.genericMarker.group.scale.setScalar(_gm<2.6?0.45:1);}
+   var _gs=clamp((_gm-2.0)/5,0.45,1);
+   lc.genericMarker.group.scale.setScalar(lc.genericMarker.group.scale.x+(_gs-lc.genericMarker.group.scale.x)*Math.min(1,dt*7));} /* QA_FIX_4 */
   if(!started)return;
   lcSpawnOwners();
   if(lc.sitting&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight)){
@@ -5790,8 +5930,10 @@ function lcFrame(dt,t){
     if(rm0.def.genericTemplate)continue; /* shared templates: portal entry only */
     if(Math.abs(playerPos.x-rm0.def.cx)<6.6&&playerPos.z<rm0.def.cz+4.6&&playerPos.z>rm0.def.cz-4.6){
      lc.inside=rm0;lc.returnPos={x:rm0.doorOut.x,z:rm0.doorOut.z,heading:0};
-     window.__laiberInside=true; /* QA_FIX_3 */
-     rm0.roofMat.opacity=0.96;rm0.frontMats.forEach(function(m){m.opacity=0.06;});
+     window.__laiberInside=true;
+     lcSetRoomInside(rm0,true); /* QA_FIX_4 */
+     camYaw=0;camPos.set(rm0.def.cx,3.55,rm0.def.cz+8.6);
+     _lcLook.set(rm0.def.cx+0.1,1.0,rm0.def.cz-2.4);
      lc.flags['entered_'+rm0.def.id]=true;lcSaveLocal();
      toast('Trong '+rm0.def.name+' — lại quầy gọi món, ngồi bàn, ra cửa khi xong.',3400);
      break;
@@ -5806,31 +5948,56 @@ function lcFrame(dt,t){
   /* interior camera: closer + higher, roof/front wall already faded */
   if(lc.inside&&!creatorOpen){
    var room=lc.inside;
-   var dist=lc.sitting?3.4:5.4; /* QA_FIX_3: matches the entry snap exactly */
+   /* QA_FIX_4: camera stays inside the room box or in the south dollhouse
+      slot, always below the cream ceiling (y<=3.55<3.6) — W can never
+      burst through the ceiling or lose the player */
+   var dist=lc.sitting?3.4:6.4;
    var desired=_camDesired.set(
-    clamp(playerPos.x+Math.sin(camYaw)*dist+0.6,room.def.cx-6.4,room.def.cx+6.4),
-    lc.sitting?2.6:3.3,
-    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.4,room.def.cz+7.6));
+    clamp(playerPos.x+Math.sin(camYaw)*dist,room.def.cx-6.4,room.def.cx+6.4),
+    lc.sitting?2.6:3.55,
+    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.4,room.def.cz+8.6));
    camPos.lerp(desired,1-Math.exp(-dt*8));
+   camPos.y=Math.min(camPos.y,3.55);
    camera.position.copy(camPos);
-   if(Math.abs(camera.fov-68)>0.05){camera.fov+=(68-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();}
-   if(Math.hypot(playerPos.x-room.doorIn.x,playerPos.z-room.doorIn.z)<3.2)
-    camera.lookAt(room.def.cx-0.4,0.95,room.def.cz-2.2);
-   else camera.lookAt(playerPos.x,1.25,playerPos.z);
+   var _fovT=innerWidth<innerHeight?76:68; /* portrait needs the wider cone */
+   if(Math.abs(camera.fov-_fovT)>0.05){camera.fov+=(_fovT-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();}
+   var _doorD=Math.hypot(playerPos.x-room.doorIn.x,playerPos.z-room.doorIn.z);
+   var _blend=clamp((_doorD-2.2)/2.6,0,1); /* smooth dollhouse -> follow */
+   _lcLook.set(
+    (room.def.cx+0.1)*(1-_blend)+playerPos.x*_blend,
+    1.0*(1-_blend)+1.25*_blend,
+    (room.def.cz-2.4)*(1-_blend)+playerPos.z*_blend);
+   camera.lookAt(_lcLook);
+   if(lc.sitting&&player){ /* seated pose: hips on stool, thighs forward */
+    ['leg-left','leg-right'].forEach(function(bn){
+     var leg=player.root.getObjectByName(bn);if(leg)leg.rotation.x=-1.35;});
+   }
   }
+  /* QA_FIX_4: delivery/objective card + arrow never dominate indoors */
+  el('objective').style.display=lc.inside?'none':'';
+  if(lc.inside)el('arrowWrap').style.display='none';
   /* contextual prompt for expansion interactions */
   if(started&&!finished&&!dialogueOpen&&!shopPanelOpen){
    var prompt=el('prompt'),txt='';
    if(lc.sitting)txt=IS_TOUCH?'Bấm <b>ĐỨNG DẬY</b> khi nghỉ xong':'Bấm <b>E</b> đứng dậy';
    else if(lc.inside){
     var rm=lc.inside;
-    if(Math.hypot(playerPos.x-rm.doorIn.x,playerPos.z-rm.doorIn.z)<2.4)
-     txt=IS_TOUCH?'Bấm <b>RA NGOÀI</b>':'Bấm <b>E</b> ra ngoài phố';
-    else if(Math.hypot(playerPos.x-rm.counter.x,playerPos.z-rm.counter.z)<2.6)
+    var _seat=lcNearestSeat();
+    var _seatD=_seat?Math.hypot(playerPos.x-_seat.x,playerPos.z-_seat.z):99;
+    var _ctrD=Math.hypot(playerPos.x-rm.counter.x,playerPos.z-rm.counter.z);
+    var _doorD2=Math.hypot(playerPos.x-rm.doorIn.x,playerPos.z-rm.doorIn.z);
+    /* QA_FIX_4 same priority as interact(): seat > counter > exit */
+    if(_seat&&_seatD<1.25&&_seatD<=_ctrD)
+     txt=IS_TOUCH?'Bấm <b>NGỒI BÀN</b>':'Bấm <b>E</b> ngồi bàn nghỉ chân';
+    else if(_ctrD<2.6&&_ctrD<_seatD)
      txt=rm.def.id==='own'?'Bấm <b>E</b> ăn một phần của quán mình'
        :(IS_TOUCH?'Bấm <b>GỌI MÓN</b> ở quầy':'Bấm <b>E</b> gọi món ở quầy');
-    else if(lcNearestSeat())txt=IS_TOUCH?'Bấm <b>NGỒI BÀN</b>':'Bấm <b>E</b> ngồi bàn nghỉ chân';
+    else if(_doorD2<2.0)
+     txt=IS_TOUCH?'Bấm <b>RA NGOÀI</b>':'Bấm <b>E</b> ra ngoài phố';
+    else if(_seat)txt=IS_TOUCH?'Bấm <b>NGỒI BÀN</b>':'Bấm <b>E</b> ngồi bàn nghỉ chân';
     else txt='Trong '+rm.def.name+' · quầy gọi món ở cuối quán · cửa ra sau lưng bạn';
+    lc._insideAct=(_seat&&_seatD<1.25&&_seatD<=_ctrD)?'NGỒI BÀN'
+      :(_ctrD<2.6&&_ctrD<_seatD)?'GỌI MÓN':(_doorD2<2.0?'RA NGOÀI':'GỌI MÓN');
    }else{
     var door=lcNearestDoor();lc._doorNear=!!door; /* PERF_QA */
     if(door){
@@ -5843,8 +6010,7 @@ function lcFrame(dt,t){
     if(prompt.innerHTML!==txt)prompt.innerHTML=txt;
     prompt.style.display='block';
     if(lc.sitting)el('btnAct').textContent='ĐỨNG DẬY';
-    else if(lc.inside)el('btnAct').textContent=
-     Math.hypot(playerPos.x-lc.inside.doorIn.x,playerPos.z-lc.inside.doorIn.z)<2.4?'RA NGOÀI':'GỌI MÓN';
+    else if(lc.inside)el('btnAct').textContent=lc._insideAct||'GỌI MÓN'; /* QA_FIX_4 */
     else if(lc._doorNear)el('btnAct').textContent='VÀO QUÁN';
    }
   }
@@ -5880,17 +6046,17 @@ lcStoryChip.style.cssText='position:fixed;left:12px;top:'+(innerWidth<=640?214:1
 document.body.appendChild(lcStoryChip);
 lcStoryChip.addEventListener('click',function(){lcRenderStory();lcStoryUI.style.display='flex';});
 var lcBeacon=new THREE.Group();
-var lcBeaconRing=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.12,10,36),
+var lcBeaconRing=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.07,10,36), /* QA_FIX_4 */
  lcMat(0xffd76b,0.4,{emissive:0xffa63c,emissiveIntensity:2.0}));
-lcBeaconRing.rotation.x=Math.PI/2;lcBeaconRing.position.y=0.15;lcBeacon.add(lcBeaconRing);
-var lcBeaconBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.5,1.0,18,16,1,true),
- new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0.28,depthWrite:false,side:THREE.DoubleSide}));
-lcBeaconBeam.position.y=9;lcBeacon.add(lcBeaconBeam);
+lcBeaconRing.rotation.x=Math.PI/2;lcBeaconRing.position.y=0.12;lcBeacon.add(lcBeaconRing);
+var lcBeaconBeam=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.55,14,14,1,true),
+ new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0.14,depthWrite:false,side:THREE.DoubleSide})); /* QA_FIX_4 */
+lcBeaconBeam.position.y=7;lcBeacon.add(lcBeaconBeam);
 lcBeacon.visible=false;scene.add(lcBeacon);
 function lcStoryTarget(){
  if(lc.story.done)return null;
  var ch=lc.story.chapter,st=lc.story.step;
- if(ch===0&&st===0)return{x:11.3,z:20.4}; /* PLAYTEST_FIX_2: beacon at Bà Tư on sidewalk */
+ if(ch===0&&st===0)return{x:11.55,z:21.15}; /* QA_FIX_4: beacon at Ba Tu, same coords as NPC */
  if(ch===0&&st===3)return{x:12.1,z:12};
  if(ch===1&&st===0&&lc.ownDoor.group.visible)return{x:lc.ownDoor.x,z:lc.ownDoor.z};
  if(ch===2&&st===0)return{x:-53.2,z:-49.5};
@@ -6002,7 +6168,7 @@ function lcDecorate(){
 /* --- fast travel (Genshin teleport points), small fee, brings the bike --- */
 var lcTravelUI=lcMakePanel('travelUI','🌀 Điểm dịch chuyển');
 var LC_TRAVEL=[
- {name:'Phố chính · Quán Phở Bà Tư',x:12.1,z:26.9},
+ {name:'Phố chính · Quán Phở Bà Tư',x:11.2,z:25.6}, /* QA_FIX_4 */
  {name:'Chợ Trung Tâm',x:-20,z:26},
  {name:'Công viên Hồ Sen',x:60,z:47},
  {name:'Phố đi bộ',x:-60,z:-47},
@@ -6074,7 +6240,7 @@ lcBuyMeal=function(room){
 var LC_SCHEDULE=[
  {name:'Cô Lan',spots:[{until:18,x:11.4,z:-13.5},{until:22,x:-53,z:-45}]}, /* PLAYTEST_FIX_2 */
  {name:'Anh Tuấn bến sông',spots:[{until:18.5,x:3.2,z:100.5},{until:22,x:-16,z:25}]},
- {name:'Chú Ba sửa xe',spots:[{until:19,x:-11.3,z:26.5},{until:22,x:12.2,z:16}]}];
+ {name:'Chú Ba sửa xe',spots:[{until:19,x:-11.3,z:26.5},{until:22,x:-11.6,z:20.5}]} /* QA_FIX_4 */];
 function lcScheduleNPCs(){
  LC_SCHEDULE.forEach(function(sch){
   var npc=null;
@@ -6085,7 +6251,8 @@ function lcScheduleNPCs(){
   var d=Math.hypot(npc.x-spot.x,npc.z-spot.z);
   if(d>28){npc.x=spot.x;npc.z=spot.z;} /* họ đi xe buýt qua khu khác */
   else if(d>0.4){
-   npc.x+=(spot.x-npc.x)*0.08;npc.z+=(spot.z-npc.z)*0.08;
+   npc.ch.root.rotation.y=angLerp(npc.ch.root.rotation.y,Math.atan2(spot.x-npc.x,spot.z-npc.z),0.12);
+   npc.x+=(spot.x-npc.x)*0.045;npc.z+=(spot.z-npc.z)*0.045; /* QA_FIX_4 gentler glide facing travel, no door jitter */
    playAnim(npc.ch,'walk');
   }else playAnim(npc.ch,'idle');
   npc.ch.root.position.set(npc.x,0,npc.z);
@@ -6169,8 +6336,7 @@ setInterval(function(){
   var target=lcStoryTarget();
   var distTxt='';
   if(target&&(!lc.inside||lc.returnPos)){
-   var _sp=lc.inside?lc.returnPos:playerPos; /* QA_FIX_3: street-door distance indoors */
-   var dd=Math.round(Math.hypot(_sp.x-target.x,_sp.z-target.z));
+   var dd=Math.round(distTo(target.x,target.z)); /* QA_FIX_4 same distance source */
    distTxt=' · còn '+dd+' m (cột sáng vàng)';
    if(!lc.inside){lcBeacon.position.set(target.x,0,target.z);lcBeacon.visible=true;
     lcBeaconRing.rotation.z+=0.4;}else lcBeacon.visible=false;
@@ -6183,6 +6349,22 @@ setInterval(function(){
   lcBeacon.visible=false;
   lcStoryChip.style.display='block';
   lcStoryChip.innerHTML='🏆 Đã xong cốt truyện · 🕐 '+lc2ClockText()+'<br>Chơi tự do: mở rộng quán, giúp hàng xóm, online cùng bạn bè!';
+ }
+ /* QA_FIX_4 HUD merge: ONE objective card + ONE secondary line.
+    Story/onboard chips never stack as extra black boxes again. */
+ lcStoryChip.style.display='none';
+ lcOnboard.style.display='none';
+ if(started&&!finished){
+  var _timed=mission&&mission.type!=='pickup'&&mission.type!=='passPickup';
+  var _sec='';
+  if(_timed)_sec=_objSubBase;
+  else if(step)_sec='📖 Chương '+(lc.story.chapter+1)+': '+step.text+
+    (target?' · còn '+Math.round(distTo(target.x,target.z))+' m':'')+' · 🕐 '+lc2ClockText();
+  else if(!lc.flags.onboardDone){
+   var _nx=lcOnboardSteps().filter(function(s2){return !s2.done;})[0];
+   _sec=_nx?('🎯 '+_nx.t):_objSubBase;
+  }else _sec=_objSubBase;
+  if(el('objSub').textContent!==_sec)el('objSub').textContent=_sec;
  }
 },50);
 
@@ -6429,6 +6611,19 @@ body.menuOpen #lcMenuPanel{display:grid}
 }
 @media (max-width:900px) and (max-height:500px){
  #mpChat{left:124px!important;right:auto!important;width:min(280px,38vw)!important}
+}
+</style>
+<style id="lcQaFix4">
+/* QA_FIX_4: one objective card + one secondary line, lighter glass,
+   online badge sits under the card, story/onboard chips retired */
+:root{--glass:rgba(43,32,28,.58);--line:rgba(255,196,130,.18)}
+#lcStoryChip,#lcOnboard{display:none!important}
+#objective{max-width:min(340px,56vw)!important}
+#objective .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mpBadge{top:calc(122px + env(safe-area-inset-top,0px))!important}
+@media (max-width:640px){
+ #objective{max-width:54vw!important}
+ #mpBadge{top:calc(118px + env(safe-area-inset-top,0px))!important}
 }
 </style>
 </body>

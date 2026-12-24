@@ -889,18 +889,19 @@ function roadPlane(w,d,mat,x,z,y,ry){var pg=new THREE.PlaneGeometry(w,d);
 /* PLAYTEST_FIX_2: longitudinal strips (sidewalk/gutter/curb/bike lane)
    are segmented between intersections — previously they ran straight
    through cross streets as brown/green bars cutting the junction. */
-function stripSegs(cross,lo,hi){
+function stripSegs(cross,lo,hi,margin){
+ var mg=margin===undefined?0.4:margin;
  var cuts=[lo].concat(cross).concat([hi]),out=[];
  for(var i=0;i<cuts.length-1;i++){
-  var a=cuts[i]+(i>0?roadHalf(cuts[i])+0.4:0);
-  var b=cuts[i+1]-(i<cuts.length-2?roadHalf(cuts[i+1])+0.4:0);
+  var a=cuts[i]+(i>0?roadHalf(cuts[i])+mg:0);
+  var b=cuts[i+1]-(i<cuts.length-2?roadHalf(cuts[i+1])+mg:0);
   if(b-a>2)out.push([a,b]);}
  return out;}
-function segPlaneV(w,x,y,mat){
- stripSegs(ROADS.filter(function(o){return o<=120;}),-232,104).forEach(function(sg){
+function segPlaneV(w,x,y,mat,margin){
+ stripSegs(ROADS.filter(function(o){return o<=120;}),-232,104,margin).forEach(function(sg){
   roadPlane(w,sg[1]-sg[0],mat,x,(sg[0]+sg[1])/2,y);});}
-function segPlaneH(d,z,y,mat){
- stripSegs(ROADS,-232,232).forEach(function(sg){
+function segPlaneH(d,z,y,mat,margin){
+ stripSegs(ROADS,-232,232,margin).forEach(function(sg){
   roadPlane(sg[1]-sg[0],d,mat,(sg[0]+sg[1])/2,z,y);});}
 function segCurbV(x){
  stripSegs(ROADS.filter(function(o){return o<=120;}),-232,104).forEach(function(sg){
@@ -936,12 +937,12 @@ ROADS.forEach(function(r){
  if(cls==='avenue'||cls==='ring'||cls==='new'){
   var bikeOff=roadLane(r,true);
   [-1,1].forEach(function(side){
-   segPlaneV(1.9,r+side*bikeOff,0.036,bikeMat);
-   segPlaneV(0.22,r+side*(bikeOff-1.06),0.052,zebraMat); /* white bike-lane borders */
-   segPlaneV(0.22,r+side*(bikeOff+1.06),0.052,zebraMat);
-   if(r<=120){segPlaneH(1.9,r+side*bikeOff,0.037,bikeMat);
-    segPlaneH(0.22,r+side*(bikeOff-1.06),0.052,zebraMat);
-    segPlaneH(0.22,r+side*(bikeOff+1.06),0.052,zebraMat);}
+   segPlaneV(1.9,r+side*bikeOff,0.036,bikeMat,4.6); /* QA_FIX_3 */
+   segPlaneV(0.22,r+side*(bikeOff-1.06),0.052,zebraMat,4.6);
+   segPlaneV(0.22,r+side*(bikeOff+1.06),0.052,zebraMat,4.6);
+   if(r<=120){segPlaneH(1.9,r+side*bikeOff,0.037,bikeMat,4.6);
+    segPlaneH(0.22,r+side*(bikeOff-1.06),0.052,zebraMat,4.6);
+    segPlaneH(0.22,r+side*(bikeOff+1.06),0.052,zebraMat,4.6);}
    /* bicycle glyphs painted in the lane */
    for(var bg=-196;bg<=196;bg+=28){
     if(ROADS.some(function(o){return Math.abs(bg-o)<roadHalf(o)+5;}))continue;
@@ -1045,7 +1046,7 @@ ROADS.forEach(function(r){
  /* zebra crossings, skipping roundabouts */
  ROADS.forEach(function(o){
   if(o>120||isRoundabout(r,o))return;
-  var hw=roadHalf(o),zw=half-0.8;
+  var hw=roadHalf(o),zw=(cls==='avenue'||cls==='ring'||cls==='new')?roadLane(r,true)-1.5:half-0.8; /* QA_FIX_3: zebra stops before bike lane */
   for(var s=-zw;s<=zw;s+=1.6){
    pushGeo('zebra',zebraMat,new THREE.PlaneGeometry(0.85,3.6),r+s,0.058,o-hw-2.4,0,-Math.PI/2);
    pushGeo('zebra',zebraMat,new THREE.PlaneGeometry(0.85,3.6),r+s,0.058,o+hw+2.4,0,-Math.PI/2);
@@ -1199,7 +1200,7 @@ for(var pi=0;pi<54;pi++){var pr=pick(ROADS),along=rand(-222,95),off=rand(-5.2,5.
  pud.receiveShadow=true;scene.add(pud);}
 
 /* ---------- shophouses ---------- */
-var awningSpots=[],parasolSpots=[],treeSpots=[],lampSpots=[],benchSpots=[],stallSpots=[];
+var awningSpots=[],parasolSpots=[],treeSpots=[],lampSpots=[],benchSpots=[],stallSpots=[],camBlockers=[]; /* QA_FIX_3 */
 /* every selected street shophouse that can be entered (shared interiors) */
 var ENTERABLE_SHOPS=[];
 var SHOP_CANDIDATES=[];
@@ -1237,6 +1238,13 @@ function addShophouse(x,z,ry,w,d,h,opts){
  var ai=si%awningMats.length; /* ART_HARMONY_1 */
  p=local(-w/6,3.35,d/2+0.8);
  if(Math.random()<.78)pushGeo('awn'+ai,awningMats[ai],new THREE.BoxGeometry(w*0.72,0.09,1.7),p[0],p[1],p[2],ry,0.32*Math.cos(ry),-0.32*Math.sin(ry));
+ /* QA_FIX_3: awning+sign band as a camera occluder (merged geometry cannot
+    fade per-shop, so the camera must never enter this band at sign height) */
+ var _bc=[local(-w/2,0,d/2-0.1),local(w/2,0,d/2-0.1),local(-w/2,0,d/2+1.8),local(w/2,0,d/2+1.8)];
+ camBlockers.push({minX:Math.min(_bc[0][0],_bc[1][0],_bc[2][0],_bc[3][0]),
+  maxX:Math.max(_bc[0][0],_bc[1][0],_bc[2][0],_bc[3][0]),
+  minZ:Math.min(_bc[0][2],_bc[1][2],_bc[2][2],_bc[3][2]),
+  maxZ:Math.max(_bc[0][2],_bc[1][2],_bc[2][2],_bc[3][2]),yMin:2.85,yMax:5.05});
  /* balcony slabs + laundry (skipped on the outer ring to keep load fast) */
  var balcFloors=opts.simple?0:Math.max(1,Math.floor(h/3.4)-1);
  for(var bf=0;bf<balcFloors;bf++){
@@ -1520,16 +1528,16 @@ function makeArch(x,z,ry,text,bg,fg,span){
  [[24,3.4,0,0],[3.4,24,0,0]].forEach(function(p){
   var path=new THREE.Mesh(new THREE.PlaneGeometry(p[0],p[1]),pathM);
   path.rotation.x=-Math.PI/2;path.position.set(PARK2.x+p[2],0.055,PARK2.z+p[3]);path.receiveShadow=true;scene.add(path);});
- var lake=new THREE.Mesh(new THREE.CircleGeometry(7.6,32),new THREE.MeshStandardMaterial({color:0x7a5f7e,roughness:.05,metalness:.85,emissive:0x3a1c34,emissiveIntensity:.45}));
- lake.rotation.x=-Math.PI/2;lake.position.set(PARK2.x-5,0.07,PARK2.z-5);scene.add(lake);
+ var lake=new THREE.Mesh(new THREE.CircleGeometry(6.4,32), /* QA_FIX_3 */new THREE.MeshStandardMaterial({color:0x7a5f7e,roughness:.05,metalness:.85,emissive:0x3a1c34,emissiveIntensity:.45}));
+ lake.rotation.x=-Math.PI/2;lake.position.set(PARK2.x-3,0.07,PARK2.z-3);scene.add(lake);
  /* lotus pads + blooms */
  var padM=new THREE.MeshStandardMaterial({color:0x2e8b47,roughness:.9});
  var bloomM=new THREE.MeshStandardMaterial({color:0xff8fb8,emissive:0xd4608c,emissiveIntensity:.55,roughness:.6});
  for(var lp=0;lp<26;lp++){
-  var la=rand(0,6.28),lr=rand(1,6.6);
+  var la=rand(0,6.28),lr=rand(1,5.6);
   var pad=new THREE.Mesh(new THREE.CircleGeometry(rand(.35,.7),12),padM);
   pad.rotation.x=-Math.PI/2;
-  pad.position.set(PARK2.x-5+Math.cos(la)*lr,0.09,PARK2.z-5+Math.sin(la)*lr);scene.add(pad);
+  pad.position.set(PARK2.x-3+Math.cos(la)*lr,0.09,PARK2.z-3+Math.sin(la)*lr);scene.add(pad);
   if(lp%4===0){var bloom=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),bloomM);
    bloom.position.set(pad.position.x,0.24,pad.position.z);bloom.scale.y=1.25;scene.add(bloom);}}
  /* gazebo */
@@ -1548,7 +1556,7 @@ function makeArch(x,z,ry,text,bg,fg,span){
  colliders.push({minX:PARK2.x+5.6,maxX:PARK2.x+10.4,minZ:PARK2.z+5.6,maxZ:PARK2.z+10.4});
  makeArch(PARK2.x,PARK2.z-11.8,Math.PI,'CÔNG VIÊN HỒ SEN','#1d7a5a','#eafff2',10);
  for(var i=0;i<20;i++){var px=PARK2.x+rand(-10,10),pz=PARK2.z+rand(-10,10);
-  if(Math.hypot(px-(PARK2.x-5),pz-(PARK2.z-5))<9)continue;
+  if(Math.hypot(px-(PARK2.x-3),pz-(PARK2.z-3))<8)continue;
   if(Math.abs(px-PARK2.x)<2.6||Math.abs(pz-PARK2.z)<2.6)continue;
   treeSpots.push({x:px,z:pz,s:rand(3.6,5.4),type:irand(0,1)});}
  for(var b2=0;b2<8;b2++)benchSpots.push({x:PARK2.x+rand(-9.5,9.5),z:PARK2.z+rand(-9.5,9.5),ry:Math.round(rand(0,3))*Math.PI/2});
@@ -1626,6 +1634,11 @@ ROADS.forEach(function(r){
   if(d%32===0){if(d<96)lampSpots.push({x:r-lOff,z:d,ry:Math.PI/2});if(r<=120)lampSpots.push({x:d,z:r+lOff,ry:0});}
  }
 });
+/* QA_FIX_3: opening shot stays clear — no tree canopy or parasol in the
+   spawn / phở frontage box (courtyard + corner street trees used to cover
+   the player, the sign and Bà Tư in the first frame) */
+treeSpots=treeSpots.filter(function(t){return !(t.x>5&&t.x<21&&t.z>13&&t.z<37);});
+parasolSpots=parasolSpots.filter(function(t){return !(t.x>5&&t.x<21&&t.z>13&&t.z<37);});
 treeSpots.forEach(function(t){colliders.push({minX:t.x-0.35,maxX:t.x+0.35,minZ:t.z-0.35,maxZ:t.z+0.35});});
 
 /* power poles + sagging wires */
@@ -2503,7 +2516,11 @@ function banner(big,small,ms){el('bannerBig').textContent=big;el('bannerSmall').
  el('banner').style.display='block';clearTimeout(banner._h);
  banner._h=setTimeout(function(){el('banner').style.display='none';},ms||3000);}
 function setObjective(tag,txt,sub){el('objTag').textContent=tag;el('objTxt').textContent=txt;el('objSub').textContent=sub||'';}
-function distTo(x,z){var p=driving?scooterState:playerPos;return Math.hypot(x-p.x,z-p.z);}
+function distTo(x,z){var p=driving?scooterState:playerPos;
+ /* QA_FIX_3: inside a shop the room sits off-map (cz=-300); every distance
+    readout must use the street door the player entered through */
+ if(typeof lc!=='undefined'&&lc.inside&&lc.returnPos)p=lc.returnPos;
+ return Math.hypot(x-p.x,z-p.z);}
 function farShop(minD){var cands=shopPoints.filter(function(s){return distTo(s.x,s.z)>minD&&Math.abs(s.x)<182&&s.z<101&&s.z>-182;});
  return cands.length?pick(cands):pick(shopPoints);}
 
@@ -3476,9 +3493,11 @@ addEventListener('keydown',function(e){
  if(!started||finished)return;
  if(e.code==='KeyE')interact();
  if(e.code==='KeyR'){var _h=driving?scooterState.heading:playerPos.heading;
-  camYaw=_h+Math.PI;camPitch=driving?0.22:0.26; /* PLAYTEST_FIX_2: reset camera */
+  camPitch=driving?0.22:0.26;
   var _t=driving?scooterState:playerPos;
-  camPos.set(_t.x+Math.sin(camYaw)*7,3.4,_t.z+Math.cos(camYaw)*7);}
+  var _rp=camPick(_t.x,_t.z,_h+Math.PI,driving?11:6.5,3.4); /* QA_FIX_3: reset to a clear spot, never inside awning/canopy */
+  camYaw=_rp?_rp.ang:_h+Math.PI;
+  camPos.set(_rp?_rp.x:_t.x+Math.sin(camYaw)*7,3.4,_rp?_rp.z:_t.z+Math.cos(camYaw)*7);}
  if(e.code==='KeyF')horn();
  if(e.code==='KeyB')buyUpgrade();
  if(e.code==='KeyQ'){if(shopPanelOpen)closeShopPanel();else openShopPanel();}
@@ -3498,9 +3517,13 @@ addEventListener('pointermove',function(e){
  lastPX=e.clientX;lastPY=e.clientY;
 });
 addEventListener('pointerup',function(){dragging=false;});
-renderer.domElement.addEventListener('dblclick',function(){ /* PLAYTEST_FIX_2 */
+renderer.domElement.addEventListener('dblclick',function(){ /* QA_FIX_3 */
  var _h=driving?scooterState.heading:playerPos.heading;
- camYaw=_h+Math.PI;camPitch=driving?0.22:0.26;});
+ camPitch=driving?0.22:0.26;
+ var _t=driving?scooterState:playerPos;
+ var _rp=camPick(_t.x,_t.z,_h+Math.PI,driving?11:6.5,3.4);
+ camYaw=_rp?_rp.ang:_h+Math.PI;
+ if(_rp)camPos.set(_rp.x,3.4,_rp.z);});
 addEventListener('pointercancel',function(){dragging=false;});
 
 /* joystick */
@@ -3858,7 +3881,7 @@ function startGame(){
  el('startScreen').style.display='none';
  el('hud').style.display='block';
  if(IS_TOUCH)el('touch').style.display='block';
- camYaw=0.45;camPitch=0.24;camPos.set(8.2,3.6,32.6);
+ camYaw=-0.22;camPitch=0.14;camPos.set(10.7,3.1,33.2); /* QA_FIX_3: player + phở sign + Bà Tư in first frame */
  refreshSideQuest();
  startPickup();
  banner('CHIỀU NAY Ở PHỐ','Quán phở Bà Tư ngay trước mặt — xe máy đậu trên vỉa hè sau lưng',3400);
@@ -3885,12 +3908,67 @@ el('againBtn').addEventListener('click',function(){
  collectibles.forEach(function(c){c.taken=false;c.mesh.visible=true;});
  el('endScreen').style.display='none';el('hud').style.display='block';
  if(IS_TOUCH)el('touch').style.display='block';
- camYaw=0;refreshSideQuest();startPickup();
+ camYaw=-0.22;camPitch=0.14;camPos.set(10.7,3.1,33.2);refreshSideQuest();startPickup(); /* QA_FIX_3 */
  banner('BUỔI CHIỀU MỚI','Nhận đơn phở đầu tiên',3000);
 });
 
+
+/* QA_FIX_3: street-camera occlusion. Buildings alone were not enough: the
+   pull-in ignored entries closer than t=0.12 (exactly the sidewalk case),
+   skipped small colliders, and knew nothing about awnings/signs/trees, so
+   dragging along a shop row put the camera inside the awning band. Now:
+   slab-test buildings + awning/sign bands + tree canopies, and when the
+   straight pull-in would end closer than ~2.7m, swing the camera to the
+   nearest clear azimuth (along the sidewalk) instead of clipping. */
+function camBoxT(ax,az,dx,dz,b,pad){
+ var t0=0,t1=1;
+ if(Math.abs(dx)<1e-6){if(ax<b.minX-pad||ax>b.maxX+pad)return null;}
+ else{var ta=(b.minX-pad-ax)/dx,tb=(b.maxX+pad-ax)/dx;
+  t0=Math.max(t0,Math.min(ta,tb));t1=Math.min(t1,Math.max(ta,tb));}
+ if(Math.abs(dz)<1e-6){if(az<b.minZ-pad||az>b.maxZ+pad)return null;}
+ else{var tc=(b.minZ-pad-az)/dz,td=(b.maxZ+pad-az)/dz;
+  t0=Math.max(t0,Math.min(tc,td));t1=Math.min(t1,Math.max(tc,td));}
+ return t0<t1?[t0,t1]:null;
+}
+function camSegBlocked(ax,az,bx,bz,ay,by){
+ var dx=bx-ax,dz=bz-az,i,t,y;
+ for(i=0;i<colliders.length;i++){var c=colliders[i];
+  if(c.maxX-c.minX<1.2&&c.maxZ-c.minZ<1.2)continue;
+  if(c.minX>ax+16||c.maxX<ax-16||c.minZ>az+16||c.maxZ<az-16)continue;
+  t=camBoxT(ax,az,dx,dz,c,0.32);
+  if(t&&t[0]>0.03&&t[0]<0.97)return true;}
+ for(i=0;i<camBlockers.length;i++){var b=camBlockers[i];
+  if(b.minX>ax+16||b.maxX<ax-16||b.minZ>az+16||b.maxZ<az-16)continue;
+  t=camBoxT(ax,az,dx,dz,b,0.15);
+  if(!t)continue;
+  if(t[0]>0.03&&t[0]<0.97){y=ay+(by-ay)*t[0];
+   if(y>b.yMin-0.2&&y<b.yMax+0.2)return true;}
+  if(t[0]<=0.03&&t[1]>0.97&&by>b.yMin-0.2&&by<b.yMax+0.2)return true;}
+ if(by<6.2&&typeof treeSpots!=='undefined'){
+  var len2=dx*dx+dz*dz;
+  for(i=0;i<treeSpots.length;i++){var tr=treeSpots[i];
+   if(Math.abs(tr.x-ax)>14||Math.abs(tr.z-az)>14)continue;
+   var tt=((tr.x-ax)*dx+(tr.z-az)*dz)/Math.max(0.01,len2);
+   if(tt<0.15||tt>0.98)continue;
+   var px=ax+dx*tt-tr.x,pz=az+dz*tt-tr.z;
+   if(px*px+pz*pz<3.6)return true;}}
+ return false;
+}
+var _camSide=1,_camDesired=new THREE.Vector3(); /* PERF_QA */
+function camPick(tx,tz,baseAng,dist,y){
+ var s=_camSide,offs=[0,0.55*s,-0.55*s,1.1*s,-1.1*s,1.65*s,-1.65*s,2.4*s,-2.4*s,Math.PI];
+ var dists=[dist,Math.max(3.4,dist*0.78),4.2,3.2];
+ for(var di=0;di<dists.length;di++){
+  for(var oi=0;oi<offs.length;oi++){
+   var ang=baseAng+offs[oi],d=dists[di];
+   var cx=tx+Math.sin(ang)*d,cz=tz+Math.cos(ang)*d;
+   if(!camSegBlocked(tx,tz,cx,cz,1.65,y)){
+    if(offs[oi]!==0)_camSide=offs[oi]>0?1:-1;
+    return {x:cx,z:cz,ang:ang,dist:d};}}}
+ return null;
+}
 /* ---------- main loop ---------- */
-var clock=new THREE.Clock(),elapsed=0,mmT=0,fpsAcc=0,fpsN=0,fpsT=0,lastMenuFrame=0,frameNo=0;
+var clock=new THREE.Clock(),elapsed=0,mmT=0,fpsAcc=0,fpsN=0,fpsT=0,lastMenuFrame=0,frameNo=0,_qTier=0,_qGood=0,_shadowEvery=IS_MOBILE?2:1,_lastPR=curPR; /* PERF_QA */
 if(IS_MOBILE)renderer.shadowMap.autoUpdate=false;
 var waterGeo=water.geometry,waterBase=waterGeo.attributes.position.array.slice();
 function animate(){
@@ -3902,14 +3980,28 @@ function animate(){
  else if(IS_MOBILE&&(shopPanelOpen||dialogueOpen||(typeof account!=='undefined'&&account.open))){
   var nowP=performance.now();if(nowP-lastMenuFrame<33)return;lastMenuFrame=nowP;}
  frameNo++;
- if(IS_MOBILE&&frameNo%2===0)renderer.shadowMap.needsUpdate=true;
+ if(IS_MOBILE&&frameNo%_shadowEvery===0)renderer.shadowMap.needsUpdate=true;
  try{
  var dt=Math.min(clock.getDelta(),0.05);elapsed+=dt;var t=elapsed;
  /* adaptive quality */
  fpsAcc+=dt;fpsN++;fpsT+=dt;
- if(started&&fpsT>1.5){var avg=fpsAcc/Math.max(1,fpsN);
-  if(avg>1/40&&curPR>0.6){curPR=Math.max(0.6,curPR-0.15);renderer.setPixelRatio(curPR);}
-  else if(avg<1/57&&curPR<maxPR){curPR=Math.min(maxPR,curPR+0.1);renderer.setPixelRatio(curPR);}
+ /* PERF_QA adaptive tiers, measured on real frame times every 1.2s:
+    pixel ratio first (floor keeps road paint readable; HUD is DOM so it
+    stays crisp), then shadow cadence, then shadows off. Recovery needs
+    two good windows so quality does not oscillate. */
+ if(started&&fpsT>1.2){var _fps=fpsN/Math.max(0.001,fpsAcc),_prFloor=IS_MOBILE?0.7:0.75;
+  if(_fps<30){curPR=Math.max(_prFloor,curPR-0.2);_qGood=0;
+   if(curPR<=_prFloor+0.01&&_qTier<2){_qTier++;
+    if(_qTier===1)_shadowEvery=3;
+    if(_qTier===2)sun.castShadow=false;}}
+  else if(_fps<42){curPR=Math.max(_prFloor,curPR-0.12);_qGood=0;}
+  else if(_fps>56){_qGood++;
+   if(_qGood>=2){_qGood=0;
+    if(_qTier>0){_qTier--;if(_qTier<2)sun.castShadow=true;
+     if(_qTier<1)_shadowEvery=IS_MOBILE?2:1;}
+    else if(curPR<maxPR)curPR=Math.min(maxPR,curPR+0.08);}}
+  else _qGood=0;
+  if(Math.abs(curPR-_lastPR)>0.001){_lastPR=curPR;renderer.setPixelRatio(curPR);}
   fpsAcc=0;fpsN=0;fpsT=0;}
  /* clouds drift, boats, water */
  clouds.forEach(function(c,i){c.position.x+=dt*(1.2+i*0.05);if(c.position.x>700)c.position.x=-700;});
@@ -4004,9 +4096,12 @@ function animate(){
    }else playerPos.speed=0;
   }
   /* mission timer + arrival */
-  if(mission){
+  if(mission&&!(typeof lc!=='undefined'&&lc.inside)){ /* QA_FIX_3: timer pauses indoors */
    if(mission.type!=='pickup'&&mission.type!=='passPickup'){mission.time-=dt;if(mission.time<=0)failMission();}
-   if(mission&&distTo(mission.x,mission.z)<(mission.type==='pickup'?2.6:3.6))completeMission();
+   /* QA_FIX_3: pickup completes on the scooter only — walking through the
+      phở door used to complete it and pop the timed GIAO HÀNG box indoors */
+   if(mission&&distTo(mission.x,mission.z)<(mission.type==='pickup'?2.6:3.6)&&
+      (mission.type!=='pickup'||driving))completeMission();
   }
   /* collectibles */
   collectibles.forEach(function(c){
@@ -4089,7 +4184,7 @@ function animate(){
   if(driving&&!dragging&&Math.abs(scooterState.speed)>4)
    camPitch=lerp(camPitch,0.22,1-Math.exp(-dt*2)); /* PLAYTEST_FIX_2: driving angle */
   var backX=Math.sin(camYaw)*Math.cos(camPitch),backZ=Math.cos(camYaw)*Math.cos(camPitch);
-  var desired=new THREE.Vector3(
+  var desired=_camDesired.set( /* PERF_QA: reused temp, no per-frame alloc */
    target.x+backX*dist,
    height+Math.sin(camPitch)*dist,
    target.z+backZ*dist);
@@ -4099,27 +4194,44 @@ function animate(){
    var ax=target.x,az=target.z,bx=desired.x,bz=desired.z;
    var dx=bx-ax,dz=bz-az,bestT=1;
    for(var ci=0;ci<colliders.length;ci++){var c=colliders[ci];
-    if(c.maxX-c.minX<3&&c.maxZ-c.minZ<3)continue; /* skip low props */
+    if(c.maxX-c.minX<1.2&&c.maxZ-c.minZ<1.2)continue; /* QA_FIX_3: skip only low props */
     if(Math.max(c.minX-bx,bx-c.maxX,0)>dist+2)continue;
     if(Math.max(c.minZ-bz,bz-c.maxZ,0)>dist+2)continue;
     var t0=0,t1=1,ok=true;
-    if(Math.abs(dx)<1e-6){if(ax<c.minX-0.3||ax>c.maxX+0.3)ok=false;}
-    else{var ta=(c.minX-0.3-ax)/dx,tb=(c.maxX+0.3-ax)/dx;
+    if(Math.abs(dx)<1e-6){if(ax<c.minX-0.35||ax>c.maxX+0.35)ok=false;}
+    else{var ta=(c.minX-0.35-ax)/dx,tb=(c.maxX+0.35-ax)/dx;
      t0=Math.max(t0,Math.min(ta,tb));t1=Math.min(t1,Math.max(ta,tb));}
-    if(ok){if(Math.abs(dz)<1e-6){if(az<c.minZ-0.3||az>c.maxZ+0.3)ok=false;}
-     else{var tc=(c.minZ-0.3-az)/dz,td=(c.maxZ+0.3-az)/dz;
+    if(ok){if(Math.abs(dz)<1e-6){if(az<c.minZ-0.35||az>c.maxZ+0.35)ok=false;}
+     else{var tc=(c.minZ-0.35-az)/dz,td=(c.maxZ+0.35-az)/dz;
       t0=Math.max(t0,Math.min(tc,td));t1=Math.min(t1,Math.max(tc,td));}}
-    if(ok&&t0<t1&&t0>0.12&&t0<bestT)bestT=t0;
+    if(ok&&t0<t1&&t0>0.02&&t0<bestT)bestT=t0; /* QA_FIX_3 */
    }
    if(typeof treeSpots!=='undefined')for(var ti=0;ti<treeSpots.length;ti++){
     var tr=treeSpots[ti],rx=tr.x-ax,rz=tr.z-az;
+    if(Math.abs(rx)>14||Math.abs(rz)>14)continue;
     var tt=(rx*dx+rz*dz)/Math.max(0.01,dx*dx+dz*dz);
     if(tt<0.15||tt>1)continue;
     var px=ax+dx*tt-tr.x,pz=az+dz*tt-tr.z;
-    if(px*px+pz*pz<2.6&&tt<bestT)bestT=Math.max(0.15,tt-0.12);
+    if(px*px+pz*pz<5.3&&tt<bestT)bestT=Math.max(0.18,tt-0.16); /* QA_FIX_3: canopy radius */
    }
+   /* QA_FIX_3: stop before the awning/sign band at sign height */
+   for(var bi=0;bi<camBlockers.length;bi++){var bb=camBlockers[bi];
+    if(bb.minX>ax+16||bb.maxX<ax-16||bb.minZ>az+16||bb.maxZ<az-16)continue;
+    var bt=camBoxT(ax,az,dx,dz,bb,0.15);
+    if(bt&&bt[0]>0.02&&bt[0]<bestT){
+     var by2=1.65+(desired.y-1.65)*bt[0];
+     if(by2>bb.yMin-0.2&&by2<bb.yMax+0.2)bestT=bt[0];}}
    if(bestT<1){desired.x=ax+dx*bestT*0.94;desired.z=az+dz*bestT*0.94;
     desired.y=Math.max(desired.y,2.6);}
+   /* QA_FIX_3: pull-in too close (orbiting into a facade) — swing to the
+      nearest clear azimuth along the street instead of clipping through
+      awning/sign/canopy or swallowing the player */
+   var _pd=Math.hypot(desired.x-ax,desired.z-az);
+   if(_pd<(driving?4.2:2.7)){
+    var _pick=camPick(ax,az,Math.atan2(dx,dz),dist,desired.y);
+    if(_pick&&_pick.dist>_pd+0.4){
+     desired.x=_pick.x;desired.z=_pick.z;
+     if(!driving)desired.y=Math.max(desired.y,3.1);}}
   })();
   camPos.lerp(desired,1-Math.exp(-dt*(driving?5.5:9)));
   camera.position.copy(camPos);
@@ -4145,13 +4257,17 @@ function animate(){
   if(el('moneyV').textContent!==moneyTxt)el('moneyV').textContent=moneyTxt;
   if(mission&&mission.type!=='pickup'&&mission.type!=='passPickup'){
    var tt=Math.max(0,mission.time);
-   el('timerV').textContent=Math.floor(tt/60)+':'+String(Math.floor(tt%60)).padStart(2,'0');
-   el('timer').className='stat plate on'+(tt<11?' low':'');
-  }else{el('timerV').textContent='--';el('timer').className='stat plate';}
+   var _ttTxt=Math.floor(tt/60)+':'+String(Math.floor(tt%60)).padStart(2,'0');
+   if(el('timerV').textContent!==_ttTxt)el('timerV').textContent=_ttTxt;
+   var _ttCls='stat plate on'+(tt<11?' low':'');
+   if(el('timer').className!==_ttCls)el('timer').className=_ttCls;
+  }else{if(el('timerV').textContent!=='--')el('timerV').textContent='--';
+   if(el('timer').className!=='stat plate')el('timer').className='stat plate';}
   var comboEl=el('combo');
   if(combo>0){comboEl.style.display='block';comboEl.textContent='COMBO x'+combo+' · '+comboT.toFixed(0)+'s';}
   else comboEl.style.display='none';
-  if(driving)el('speedV').textContent=Math.round(Math.abs(scooterState.speed)*3.6);
+  if(driving){var _spTxt=String(Math.round(Math.abs(scooterState.speed)*3.6));
+   if(el('speedV').textContent!==_spTxt)el('speedV').textContent=_spTxt;}
   /* prompt + touch action label follow context */
   var prompt=el('prompt'),promptTxt='';
   var nearNPC2=nearestTalkNPC();
@@ -4192,9 +4308,14 @@ function animate(){
    var angTo=Math.atan2(mission.x-pp3.x,mission.z-pp3.z);
    var rel=angTo-(camYaw+Math.PI);
    el('arrow').style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
-   el('arrowDist').textContent=Math.round(distTo(mission.x,mission.z))+' m';
+   var _adTxt=Math.round(distTo(mission.x,mission.z))+' m';
+   if(el('arrowDist').textContent!==_adTxt)el('arrowDist').textContent=_adTxt;
+   if(mission.type==='pickup'){ /* QA_FIX_3: never tell a seated rider to mount */
+    var _sub=driving?'Đang lái — tới cột sáng vàng để nhận '+mission.food
+     :(IS_TOUCH?'Bấm nút LÊN XE để lái tới cột sáng vàng':'Lên xe máy bằng phím E rồi tới cột sáng vàng');
+    if(el('objSub').textContent!==_sub)el('objSub').textContent=_sub;}
   }else el('arrowWrap').style.display='none';
-  mmT+=dt;if(mmT>(IS_MOBILE?0.2:0.1)){mmT=0;drawMinimap(t);}
+  mmT+=dt;if(mmT>(IS_MOBILE?0.25:0.1)){mmT=0;drawMinimap(t);} /* PERF_QA */
  }
  lcFrame(dt,t);
  renderer.render(scene,camera);
@@ -4951,7 +5072,7 @@ function lcBuildRoom(def){
   lcBox(g,2.8,0.12,0.16,trimMat,cx+off,1.14,cz+D/2+0.14);
  });
  /* roof (fades when the player is inside) + awning + sign */
- var roofMat=lcMat(0x8c3a26,0.9,{transparent:true});
+ var roofMat=lcMat(0xe6d3ae,0.95,{transparent:true}); /* QA_FIX_3: warm ceiling, not a red-brown mass */
  var roof=lcBox(g,W+1.2,0.28,D+1.2,roofMat,cx,H+0.35,cz);
  lcBox(g,W+0.6,0.5,0.3,trimMat,cx,H+0.05,cz+D/2+0.35);
  var awn=lcBox(g,7.5,0.08,2.0,trimMat,cx,2.95,cz+D/2+1.0);awn.rotation.x=0.28;
@@ -5016,7 +5137,7 @@ function lcBuildRoom(def){
   colliders.push({minX:tx-0.62,maxX:tx+0.62,minZ:tz-0.62,maxZ:tz+0.62});
  });
  /* potted plants + hanging lamps + ceiling fan */
- [[-6.2,3.9],[6.2,3.9],[-6.2,-4.2]].forEach(function(pp){
+ [[-6.2,3.9],[6.2,3.9]].forEach(function(pp){ /* QA_FIX_3: no green ball beside the counter */
   lcCyl(g,0.34,0.26,0.55,lcMat(0x9c5a3c,0.9),cx+pp[0],0.28,cz+pp[1],12);
   var bush=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,10),lcMat(0x2e8b3e,0.95));
   bush.position.set(cx+pp[0],1.05,cz+pp[1]);bush.castShadow=true;g.add(bush);
@@ -5134,12 +5255,15 @@ function lcEnterRoom(room,fromDoor){
  camYaw=0;camPitch=0.30;
  /* PLAYTEST_FIX_2: snap to a diagonal interior vantage so the first
     frame already shows player + counter + owner + tables */
- camPos.set(room.def.cx+2.4,3.3,room.def.cz+4.55);
+  /* QA_FIX_3: dollhouse vantage just outside the faded front wall — the
+     old in-room snap sat 2.7m from the player at ceiling height, so frame
+     one was legs + wall. This frames player, counter, owner and tables. */
+ camPos.set(room.def.cx+0.6,3.3,room.def.cz+7.6);
  camera.position.copy(camPos);
- camera.lookAt(room.def.cx-1.2,1.0,room.def.cz-1.2);
+ camera.lookAt(room.def.cx-0.4,0.95,room.def.cz-2.2);
  window.__laiberInside=true;
- room.roofMat.opacity=0.05;
- room.frontMats.forEach(function(m){m.opacity=0.08;});
+ room.roofMat.opacity=0.96; /* sealed ceiling: no sky/outside gap */
+ room.frontMats.forEach(function(m){m.opacity=0.06;});
  banner(def.name.toUpperCase(),def.genericTemplate&&['fashion','phone','books','services'].indexOf(def.type)>=0
    ?'Vào trong rồi — xem hàng, lại quầy mua, nói chuyện chủ quán. Ra cửa bấm E.'
    :'Vào trong rồi — lại quầy gọi món, ngồi bàn, nói chuyện chủ quán. Ra cửa bấm E.',3400);
@@ -5489,7 +5613,7 @@ function lcPhysics(dt){
   lc.jumpV-=13.5*dt;lc.jumpY+=lc.jumpV*dt;
   if(lc.jumpY<=0){lc.jumpY=0;lc.jumpV=0;shake=Math.min(1,shake+0.12);}
  }
- if(player&&!driving&&!creatorOpen)player.root.position.y=lc.jumpY;
+ if(player&&!driving&&!creatorOpen)player.root.position.y=lc.jumpY+(lc.sitting?-0.42:0); /* QA_FIX_3: seated height on the stool */
  /* eaten buff: run a bit faster */
  if(!driving&&playerPos.speed>0.3&&lcNow()<lc.buffUntil){
   playerPos.x+=Math.sin(playerPos.heading)*1.15*dt;
@@ -5555,7 +5679,7 @@ function lcSpawnOwners(){
   var gltf=MODELS[room.def.female?'female':'male'];if(!gltf)return;
   room.ownerSpawned=true;
   var ch=makeCharacter(gltf,2.45,pick([[1,1,1],[1.06,0.92,0.86],[0.9,0.96,1.08]]));
-  var ox=room.def.cx-2.6,oz=room.def.cz-4.15;
+  var ox=room.def.cx-1.05,oz=room.def.cz-4.05; /* QA_FIX_3: owner clear of the glass case, visible in first frame */
   ch.root.position.set(ox,0,oz);ch.root.rotation.y=0;
   scene.add(ch.root);playAnim(ch,'idle');
   room.ownerCh=ch;
@@ -5647,10 +5771,17 @@ function lcFrame(dt,t){
  try{
   lc.fanBlades.forEach(function(f){f.rotation.y+=dt*7;});
   lc.doors.forEach(function(d){
-   if(d.group.visible)d.group.children[0].rotation.z+=dt*1.6;
+   if(d.group.visible){d.group.children[0].rotation.z+=dt*1.6;
+    var _md=Math.hypot(camera.position.x-d.x,camera.position.z-d.z);
+    d.group.scale.setScalar(_md<2.6?0.45:1);} /* QA_FIX_3 */
   });
+  if(lc.genericMarker&&lc.genericMarker.group.visible){
+   var _gm=Math.hypot(camera.position.x-lc.genericMarker.group.position.x,camera.position.z-lc.genericMarker.group.position.z);
+   lc.genericMarker.group.scale.setScalar(_gm<2.6?0.45:1);}
   if(!started)return;
   lcSpawnOwners();
+  if(lc.sitting&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight)){
+   lc.sitting=null;toast('Đứng dậy rồi — ăn uống xong xuôi!',1400);} /* QA_FIX_3 */
   /* walking in/out through the real door gap (rooms sit south of the
      boulevard, so they are also reachable on foot) */
   if(!driving&&!lc.inside){
@@ -5659,7 +5790,8 @@ function lcFrame(dt,t){
     if(rm0.def.genericTemplate)continue; /* shared templates: portal entry only */
     if(Math.abs(playerPos.x-rm0.def.cx)<6.6&&playerPos.z<rm0.def.cz+4.6&&playerPos.z>rm0.def.cz-4.6){
      lc.inside=rm0;lc.returnPos={x:rm0.doorOut.x,z:rm0.doorOut.z,heading:0};
-     rm0.roofMat.opacity=0.16;rm0.frontMats.forEach(function(m){m.opacity=0.25;});
+     window.__laiberInside=true; /* QA_FIX_3 */
+     rm0.roofMat.opacity=0.96;rm0.frontMats.forEach(function(m){m.opacity=0.06;});
      lc.flags['entered_'+rm0.def.id]=true;lcSaveLocal();
      toast('Trong '+rm0.def.name+' — lại quầy gọi món, ngồi bàn, ra cửa khi xong.',3400);
      break;
@@ -5674,16 +5806,17 @@ function lcFrame(dt,t){
   /* interior camera: closer + higher, roof/front wall already faded */
   if(lc.inside&&!creatorOpen){
    var room=lc.inside;
-   var dist=lc.sitting?3.2:4.8;
-   var desired=new THREE.Vector3(
-    clamp(playerPos.x+Math.sin(camYaw)*dist+1.4,room.def.cx-6.2,room.def.cx+6.2),
-    3.3,
-    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.4,room.def.cz+4.55)); /* PLAYTEST_FIX_2 */
+   var dist=lc.sitting?3.4:5.4; /* QA_FIX_3: matches the entry snap exactly */
+   var desired=_camDesired.set(
+    clamp(playerPos.x+Math.sin(camYaw)*dist+0.6,room.def.cx-6.4,room.def.cx+6.4),
+    lc.sitting?2.6:3.3,
+    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.4,room.def.cz+7.6));
    camPos.lerp(desired,1-Math.exp(-dt*8));
    camera.position.copy(camPos);
+   if(Math.abs(camera.fov-68)>0.05){camera.fov+=(68-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();}
    if(Math.hypot(playerPos.x-room.doorIn.x,playerPos.z-room.doorIn.z)<3.2)
-    camera.lookAt(room.def.cx-1.2,1.0,room.def.cz-1.2);
-   else camera.lookAt(playerPos.x,1.3,playerPos.z);
+    camera.lookAt(room.def.cx-0.4,0.95,room.def.cz-2.2);
+   else camera.lookAt(playerPos.x,1.25,playerPos.z);
   }
   /* contextual prompt for expansion interactions */
   if(started&&!finished&&!dialogueOpen&&!shopPanelOpen){
@@ -5699,7 +5832,7 @@ function lcFrame(dt,t){
     else if(lcNearestSeat())txt=IS_TOUCH?'Bấm <b>NGỒI BÀN</b>':'Bấm <b>E</b> ngồi bàn nghỉ chân';
     else txt='Trong '+rm.def.name+' · quầy gọi món ở cuối quán · cửa ra sau lưng bạn';
    }else{
-    var door=lcNearestDoor();
+    var door=lcNearestDoor();lc._doorNear=!!door; /* PERF_QA */
     if(door){
      var r2=door.genericShop?null:lcRoom(door.roomId);
      txt=(IS_TOUCH?'Bấm <b>VÀO QUÁN</b> — ':'Bấm <b>E</b> vào trong — ')+
@@ -5712,7 +5845,7 @@ function lcFrame(dt,t){
     if(lc.sitting)el('btnAct').textContent='ĐỨNG DẬY';
     else if(lc.inside)el('btnAct').textContent=
      Math.hypot(playerPos.x-lc.inside.doorIn.x,playerPos.z-lc.inside.doorIn.z)<2.4?'RA NGOÀI':'GỌI MÓN';
-    else if(lcNearestDoor())el('btnAct').textContent='VÀO QUÁN';
+    else if(lc._doorNear)el('btnAct').textContent='VÀO QUÁN';
    }
   }
  }catch(err){
@@ -6011,7 +6144,8 @@ setInterval(function(){
  /* onboarding checklist */
  var steps=lcOnboardSteps();
  var allDone=steps.every(function(s){return s.done;});
- if(!lc.flags.onboardDone){
+ if(lc.inside){lcOnboard.style.display='none';} /* QA_FIX_3 */
+ else if(!lc.flags.onboardDone){
   lcOnboard.style.display='block';
   if(true){
    var nx=steps.filter(function(s){return !s.done;})[0];
@@ -6034,11 +6168,12 @@ setInterval(function(){
  if(step){
   var target=lcStoryTarget();
   var distTxt='';
-  if(target&&!lc.inside){
-   var dd=Math.round(Math.hypot(playerPos.x-target.x,playerPos.z-target.z));
+  if(target&&(!lc.inside||lc.returnPos)){
+   var _sp=lc.inside?lc.returnPos:playerPos; /* QA_FIX_3: street-door distance indoors */
+   var dd=Math.round(Math.hypot(_sp.x-target.x,_sp.z-target.z));
    distTxt=' · còn '+dd+' m (cột sáng vàng)';
-   lcBeacon.position.set(target.x,0,target.z);lcBeacon.visible=true;
-   lcBeaconRing.rotation.z+=0.4;
+   if(!lc.inside){lcBeacon.position.set(target.x,0,target.z);lcBeacon.visible=true;
+    lcBeaconRing.rotation.z+=0.4;}else lcBeacon.visible=false;
   }else lcBeacon.visible=false;
   lcStoryChip.style.display='block';
   lcStoryChip.innerHTML='📖 <b>Chương '+(lc.story.chapter+1)+'</b> · '+escHtml(step.text)+distTxt+
@@ -6277,6 +6412,24 @@ body.menuOpen #lcMenuPanel{display:grid}
 #mpSendBtn,#btnAct{background:linear-gradient(180deg,#ffc46b,#ff8a3c)!important;color:#2a1400!important;border-color:transparent!important}
 #minimapWrap{border-color:rgba(255,196,130,.4)!important;box-shadow:var(--sh)!important}
 #emoteRow{opacity:.92}
+
+/* QA_FIX_3: HUD no-overlap — chat clear of joystick/minimap, guide pill in
+   left column (never over shop banner), banner above chips, action button
+   text fits its circle */
+#mpChat{left:172px!important;bottom:calc(12px + var(--bottom-padding,0px))!important;width:min(300px,40vw)!important}
+#mpMsgs{max-height:96px!important}
+#lcOnboard{left:12px!important;top:calc(216px + env(safe-area-inset-top,0px))!important;transform:none!important;max-width:min(320px,58vw)!important}
+#banner{top:30%;z-index:60;width:min(680px,94vw)}
+#btnAct{width:82px;height:82px;font-size:12.5px;line-height:1.12;padding:9px;white-space:normal}
+@media (min-width:641px){#prompt{bottom:calc(196px + var(--bottom-padding,0px))}}
+@media (max-width:640px){
+ #mpChat{left:136px!important;right:10px!important;width:auto!important;bottom:calc(10px + var(--bottom-padding,0px))!important}
+ #btnAct{width:80px;height:80px;bottom:calc(132px + var(--bottom-padding,0px))}
+ #lcOnboard{top:calc(206px + env(safe-area-inset-top,0px))!important}
+}
+@media (max-width:900px) and (max-height:500px){
+ #mpChat{left:124px!important;right:auto!important;width:min(280px,38vw)!important}
+}
 </style>
 </body>
 </html>

@@ -5400,7 +5400,7 @@ setInterval(function(){
  var allDone=steps.every(function(s){return s.done;});
  if(!lc.flags.onboardDone){
   lcOnboard.style.display='block';
-  if(innerWidth<=640){
+  if(true){
    var nx=steps.filter(function(s){return !s.done;})[0];
    var doneN=steps.filter(function(s){return s.done;}).length;
    lcOnboard.innerHTML='🎯 <b>Hướng dẫn '+doneN+'/'+steps.length+'</b>'+(nx?'<br>'+escHtml(nx.t):'');
@@ -5516,6 +5516,77 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  }
  resize(); window.addEventListener('resize',resize);
  raf=requestAnimationFrame(frame);
+})();
+</script>
+<style id="lcHudClean">
+/* ===== HUD clean v3: one menu, no overlapping button columns ===== */
+#sideQuest{display:none!important}
+#leftCol{max-width:min(340px,58vw)!important}
+#objective{max-width:min(340px,58vw)!important;padding:8px 12px!important}
+#objective .txt{font-size:14px!important}
+#objective .sub{font-size:11.5px!important}
+#mpBadge{left:12px!important;top:104px!important;font-size:11px!important;padding:4px 10px!important}
+#lcStoryChip{left:12px!important;top:138px!important;max-width:min(340px,58vw)!important;font-size:12px!important;padding:7px 11px!important}
+#lcOnboard{top:calc(66px + env(safe-area-inset-top,0px))!important;max-width:min(420px,92vw)!important;
+ font-size:12.5px!important;padding:7px 14px!important;border-radius:999px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menuBtn{display:flex!important;position:fixed!important;right:12px;top:calc(72px + env(safe-area-inset-top,0px));
+ width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;z-index:47;
+ border:1px solid rgba(255,196,130,.6);background:rgba(16,12,22,.78);color:#ffe9c9;font-size:20px;font-weight:900;
+ backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#lcMenuPanel{position:fixed;right:12px;top:calc(126px + env(safe-area-inset-top,0px));z-index:46;width:min(252px,72vw);
+ display:none;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:16px;
+ background:rgba(16,12,22,.88);border:1px solid rgba(255,196,130,.45);backdrop-filter:blur(8px);
+ box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body.menuOpen #lcMenuPanel{display:grid}
+#lcMenuPanel .hudbtn{position:static!important;display:block!important;visibility:visible!important;
+ width:auto!important;top:auto!important;right:auto!important;padding:11px 6px!important;
+ font-size:13px!important;text-align:center;border-radius:12px!important}
+#lcMenuPanel #travelBtn{grid-column:1/-1}
+#hud>.hudbtn{visibility:hidden!important}
+#btnAct{right:16px!important;bottom:calc(92px + var(--bottom-padding,0px))!important;width:78px!important;height:78px!important}
+#btnRun{right:106px!important;bottom:calc(82px + var(--bottom-padding,0px))!important;width:60px!important;height:60px!important}
+#btnHorn{right:28px!important;bottom:calc(182px + var(--bottom-padding,0px))!important;width:52px!important;height:52px!important}
+#btnBrake{right:106px!important;bottom:calc(154px + var(--bottom-padding,0px))!important;width:60px!important;height:60px!important}
+#prompt{bottom:calc(196px + var(--bottom-padding,0px))!important}
+@media (min-width:641px){
+ #minimapWrap{width:124px;height:124px}
+ #north{bottom:calc(140px + var(--bottom-padding,0px));width:124px}
+ #joy{left:16px;bottom:calc(168px + var(--bottom-padding,0px));width:104px;height:104px}
+ #mpChat{left:148px!important;bottom:calc(12px + var(--bottom-padding,0px))!important;width:min(300px,34vw)!important}
+ #emoteRow{bottom:calc(14px + var(--bottom-padding,0px))!important}
+}
+@media (max-width:640px){
+ #mpBadge{top:100px!important}
+ #lcStoryChip{top:132px!important;max-width:58vw!important}
+ #lcOnboard{top:calc(196px + env(safe-area-inset-top,0px))!important;left:10px!important;transform:none!important;
+  max-width:58vw!important;white-space:normal}
+ #menuBtn{top:calc(64px + env(safe-area-inset-top,0px));width:44px;height:44px}
+ #lcMenuPanel{top:calc(116px + env(safe-area-inset-top,0px))}
+ #btnAct{bottom:calc(118px + var(--bottom-padding,0px))!important}
+ #btnRun{bottom:calc(104px + var(--bottom-padding,0px))!important}
+ #btnHorn{bottom:calc(206px + var(--bottom-padding,0px))!important}
+ #btnBrake{bottom:calc(176px + var(--bottom-padding,0px))!important}
+}
+</style>
+<script>
+/* gather every secondary HUD button into one tidy menu panel */
+(function(){
+ var panel=document.createElement('div');panel.id='lcMenuPanel';
+ panel.setAttribute('aria-label','Menu Laibercity');
+ document.body.appendChild(panel);
+ var order=['shopBtn','charBtn','accountBtn','storyBtn','histBtn','travelBtn','musicBtn'];
+ function gather(){
+  order.forEach(function(id){
+   var b=document.getElementById(id);
+   if(b&&b.parentNode!==panel)panel.appendChild(b);
+  });
+  document.querySelectorAll('.hudbtn').forEach(function(b){
+   if(b.parentNode!==panel)panel.appendChild(b);
+  });
+ }
+ gather();
+ new MutationObserver(gather).observe(document.body,{childList:true,subtree:true});
+ setInterval(gather,1500);
 })();
 </script>
 </body>

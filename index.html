@@ -545,7 +545,7 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.07;
+renderer.toneMappingExposure=1.16; /* BRIGHT_SKY */
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.domElement.className='webgl';
 el('game').appendChild(renderer.domElement);
@@ -564,7 +564,7 @@ var camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,IS_MOBILE?9
 camera.position.set(30,15,48);
 try{if(!IS_MOBILE){var pmrem=new THREE.PMREMGenerator(renderer);
  scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;
- if('environmentIntensity' in scene)scene.environmentIntensity=0.20;}}catch(e){}
+ if('environmentIntensity' in scene)scene.environmentIntensity=0.34;}}catch(e){}
 
 var skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
  uniforms:{sunDir:{value:new THREE.Vector3(-0.66,0.35,-0.49).normalize()}},
@@ -572,22 +572,22 @@ var skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:fa
  fragmentShader:[
   'varying vec3 vDir; uniform vec3 sunDir;',
   'void main(){ float h=clamp(vDir.y,-0.08,1.0);',
-  ' vec3 c1=vec3(1.0,0.40,0.14); vec3 c2=vec3(0.98,0.55,0.34); vec3 c3=vec3(0.62,0.42,0.62); vec3 c4=vec3(0.13,0.22,0.46);',
+  ' vec3 c1=vec3(1.0,0.58,0.30); vec3 c2=vec3(1.0,0.74,0.50); vec3 c3=vec3(0.74,0.64,0.84); vec3 c4=vec3(0.34,0.50,0.80);',
   ' vec3 col=mix(c1,c2,smoothstep(0.0,0.13,h)); col=mix(col,c3,smoothstep(0.11,0.38,h)); col=mix(col,c4,smoothstep(0.36,0.80,h));',
   ' float s=max(dot(normalize(vDir),sunDir),0.0);',
   ' col+=vec3(1.0,0.48,0.20)*pow(s,14.0)*0.75; col+=vec3(1.0,0.68,0.36)*pow(s,160.0)*1.7; col+=vec3(1.0,0.90,0.72)*smoothstep(0.9993,0.9997,s)*2.6;',
   ' gl_FragColor=vec4(col,1.0); }'].join('\n')});
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(760,32,18),skyMat));
 
-var sun=new THREE.DirectionalLight(0xff9a52,3.35);
+var sun=new THREE.DirectionalLight(0xffb066,3.65);
 sun.position.set(-105,56,-78);sun.castShadow=true;
 sun.shadow.mapSize.set(IS_MOBILE?768:2048,IS_MOBILE?768:2048);
 var _sh=IS_MOBILE?58:75;sun.shadow.camera.left=-_sh;sun.shadow.camera.right=_sh;sun.shadow.camera.top=_sh;sun.shadow.camera.bottom=-_sh;
 sun.shadow.camera.near=10;sun.shadow.camera.far=380;sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.35;sun.shadow.radius=IS_MOBILE?2:5;
 scene.add(sun);scene.add(sun.target);
-scene.add(new THREE.HemisphereLight(0xffd2a8,0x4a3548,0.52));
+scene.add(new THREE.HemisphereLight(0xffe3c0,0x6a5570,0.82));
 /* cool sky fill from the east so shadow sides keep blue-plum depth */
-if(!SOFTWARE_GL&&!IS_MOBILE){var fill=new THREE.DirectionalLight(0x7a86c8,0.28);fill.position.set(90,60,70);scene.add(fill);}
+if(!SOFTWARE_GL&&!IS_MOBILE){var fill=new THREE.DirectionalLight(0x8fa3e0,0.42);fill.position.set(90,60,70);scene.add(fill);}
 
 function cloudTexture(){var c=document.createElement('canvas');c.width=256;c.height=128;var g=c.getContext('2d');
  for(var i=0;i<26;i++){var x=rand(30,226),y=rand(45,90),r=rand(16,44);var gr=g.createRadialGradient(x,y,0,x,y,r);
@@ -4911,10 +4911,12 @@ function lcBuildRoom(def){
  colliders.push({minX:cx+2.85,maxX:cx+4.35,minZ:cz-4.75,maxZ:cz-3.75});
  var room={def:def,group:g,sign:sign,menu:menu,roof:roof,roofMat:roofMat,
   frontMats:[frontL.material,frontR.material],seats:seats,ownerCh:null,ownerSpawned:false,
-  counter:{x:cx-2.6,z:cz-2.1},doorIn:{x:cx,z:cz+D/2-1.2},doorOut:{x:cx,z:cz+D/2+2.2},light:light};
+  counter:{x:cx-2.6,z:cz-2.1},doorIn:{x:cx,z:cz+D/2-2.3},doorOut:{x:cx,z:cz+D/2+2.2},light:light}; /* INTERIOR_CAM_FIX */
  frontL.material=frontL.material.clone();frontR.material=frontR.material.clone();
  frontL.material.transparent=true;frontR.material.transparent=true;
- room.frontMats=[frontL.material,frontR.material];
+ awn.material=awn.material.clone();awn.material.transparent=true;
+ sign.mesh.material.transparent=true;
+ room.frontMats=[frontL.material,frontR.material,awn.material,sign.mesh.material];
  lc.rooms.push(room);
  return room;
 }
@@ -4993,6 +4995,7 @@ function lcEnterRoom(room,fromDoor){
  lc.inside=room;lc.sitting=null;
  playerPos.x=room.doorIn.x;playerPos.z=room.doorIn.z;playerPos.heading=Math.PI;playerPos.speed=0;
  camYaw=0;camPitch=0.32;
+ camPos.set(room.doorIn.x,3.12,room.doorIn.z+1.65); /* INTERIOR_CAM_FIX: snap inside, no sweep through awning */
  room.roofMat.opacity=0.16;
  room.frontMats.forEach(function(m){m.opacity=0.25;});
  banner(def.name.toUpperCase(),def.genericTemplate&&['fashion','phone','books','services'].indexOf(def.type)>=0
@@ -5533,11 +5536,11 @@ function lcFrame(dt,t){
   /* interior camera: closer + higher, roof/front wall already faded */
   if(lc.inside&&!creatorOpen){
    var room=lc.inside;
-   var dist=lc.sitting?3.4:4.6;
+   var dist=lc.sitting?3.2:4.3;
    var desired=new THREE.Vector3(
-    clamp(playerPos.x+Math.sin(camYaw)*dist,room.def.cx-6.2,room.def.cx+6.2),
-    3.1,
-    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.2,room.def.cz+6.5));
+    clamp(playerPos.x+Math.sin(camYaw)*dist,room.def.cx-6.0,room.def.cx+6.0),
+    3.12,
+    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.3,room.def.cz+4.45)); /* INTERIOR_CAM_FIX: stay inside room */
    camPos.lerp(desired,1-Math.exp(-dt*8));
    camera.position.copy(camPos);
    camera.lookAt(playerPos.x,1.35,playerPos.z);
@@ -5836,9 +5839,9 @@ setInterval(function(){
  if(!show){lcStoryChip.style.display='none';lcOnboard.style.display='none';lcBeacon.visible=false;return;}
  /* day cycle lighting: warm sunset -> deeper dusk, never too dark */
  var dusk=clamp((lc2.hour-16)/6,0,1);
- sun.intensity=3.35-dusk*1.15;
- renderer.toneMappingExposure=1.07-dusk*0.14;
- scene.fog.color.setHSL(0.05-dusk*0.03,0.55,0.52-dusk*0.14);
+ sun.intensity=3.65-dusk*0.55; /* BRIGHT_SKY: dusk stays golden, never murky */
+ renderer.toneMappingExposure=1.16-dusk*0.06;
+ scene.fog.color.setHSL(0.06-dusk*0.02,0.48,0.62-dusk*0.07);
  /* dance spin */
  if(Date.now()<lc2.danceUntil&&!driving){
   playerPos.heading+=0.32;

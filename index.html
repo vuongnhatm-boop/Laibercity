@@ -63,8 +63,8 @@ canvas.webgl{display:block;width:100%;height:100%}
 #speedo .unit{font-size:10px;letter-spacing:.2em;color:#ffc98f}
 #prompt{position:absolute;left:50%;bottom:calc(118px + var(--bottom-padding,0px));transform:translateX(-50%);padding:9px 18px;font-size:15px;font-weight:700;display:none;white-space:nowrap}
 #prompt b{color:#ffd76b}
-#banner{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);text-align:center;display:none;pointer-events:none;width:94vw}
-#banner .big{font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 rgba(120,40,0,.55),0 8px 28px rgba(0,0,0,.7);color:#ffe9c9}
+#banner{position:absolute;left:50%;top:17%;transform:translate(-50%,-50%);text-align:center;display:none;pointer-events:none;width:94vw}
+#banner .big{font-size:clamp(20px,4vw,34px);font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 rgba(120,40,0,.55),0 8px 28px rgba(0,0,0,.7);color:#ffe9c9}
 #banner .small{font-size:clamp(13px,2.6vw,18px);color:#ffd9ae;text-shadow:0 2px 8px #000;font-weight:600}
 #toast{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:8px 16px;font-weight:700;font-size:14px;display:none;white-space:nowrap;max-width:94vw}
 #arrowWrap{position:absolute;left:50%;top:calc(164px + env(safe-area-inset-top,0px));transform:translateX(-50%);text-align:center;display:none}
@@ -762,12 +762,12 @@ function signTexture(s){return makeTex(512,96,function(g,w,h){
  g.fillStyle=s[2];g.font='900 52px "Segoe UI",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
  g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=4;g.shadowOffsetY=3;
  g.fillText(s[0],w/2,h/2+2);noise(g,w,h,120,.05);});}
-function asphaltDraw(g,w,h){g.fillStyle='#2c2f36';g.fillRect(0,0,w,h);
+function asphaltDraw(g,w,h){g.fillStyle='#3b3f47'; /* PLAYTEST_FIX_2: lighter asphalt */g.fillRect(0,0,w,h);
  for(var i=0;i<14;i++){var px=Math.random()*w,py=Math.random()*h,pr=rand(24,80);
   var pg=g.createRadialGradient(px,py,0,px,py,pr);
   pg.addColorStop(0,'rgba('+(Math.random()<.5?'14,16,20':'104,108,118')+',.28)');pg.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=pg;g.beginPath();g.arc(px,py,pr,0,7);g.fill();}
- for(var s2=0;s2<17000;s2++){g.fillStyle='rgba('+(Math.random()<.55?'10,12,16':'215,218,226')+','+rand(.14,.46)+')';
+ for(var s2=0;s2<17000;s2++){g.fillStyle='rgba('+(Math.random()<.55?'22,24,30':'215,218,226')+','+rand(.06,.22)+')';
   g.fillRect(Math.random()*w,Math.random()*h,rand(1,3),rand(1,3));}
  g.strokeStyle='rgba(12,14,18,.55)';g.lineWidth=3;
  for(var cr=0;cr<4;cr++){g.beginPath();var cx=Math.random()*w,cy=Math.random()*h;g.moveTo(cx,cy);
@@ -841,7 +841,9 @@ var facadeMats=[],sideMats=[],signMats=[];
 for(var fi=0;fi<8;fi++){var floors=irand(3,5);
  facadeMats.push(new THREE.MeshStandardMaterial({map:facadeTexture(FACADE_COLORS[fi],floors,true),roughness:.9,metalness:0}));
  sideMats.push(new THREE.MeshStandardMaterial({map:sideTexture(FACADE_COLORS[fi],floors),roughness:.92,metalness:0}));}
-SIGNS.forEach(function(s){var st=signTexture(s);signMats.push(new THREE.MeshStandardMaterial({map:st,roughness:.6,emissive:0xffffff,emissiveMap:st,emissiveIntensity:.72}));});
+var signBackMats=[];
+SIGNS.forEach(function(s){var st=signTexture(s);signMats.push(new THREE.MeshStandardMaterial({map:st,roughness:.6,emissive:0xffffff,emissiveMap:st,emissiveIntensity:.72}));
+ signBackMats.push(new THREE.MeshStandardMaterial({color:new THREE.Color(s[1]),roughness:.7}));});
 var roofMat=new THREE.MeshStandardMaterial({map:roofTex,roughness:.85});
 var concreteMat=new THREE.MeshStandardMaterial({color:0xb3a184,roughness:.95});
 var darkMetalMat=new THREE.MeshStandardMaterial({color:0x2c2f36,roughness:.55,metalness:.6});
@@ -870,8 +872,8 @@ Object.keys(roadTint).forEach(function(c){
  walkMats[c]=new THREE.MeshStandardMaterial({color:walkTint[c],roughness:.97});});
 /* SHARP_ROADS: near-white paint, low emissive wash, polygon offset + stepped
    heights so markings never z-fight or smear into the asphalt */
-var dashMat=new THREE.MeshStandardMaterial({color:0xfff6d8,roughness:.5,emissive:0x6b5c33,emissiveIntensity:.32,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-var zebraMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,emissive:0x555049,emissiveIntensity:.3,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+var dashMat=new THREE.MeshStandardMaterial({color:0xfff6d8,roughness:.5,emissive:0x8a7a4a,emissiveIntensity:.55,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+var zebraMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55,emissive:0x777268,emissiveIntensity:.55,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 var edgeMat=new THREE.MeshStandardMaterial({color:0xffd76b,roughness:.55,emissive:0x6b4d14,emissiveIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 var bikeMat=new THREE.MeshStandardMaterial({color:0x149a74,roughness:.8,emissive:0x063d2c,emissiveIntensity:.4,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 var gutterMat=new THREE.MeshStandardMaterial({color:0x1e2026,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
@@ -883,6 +885,28 @@ var lampGlowMat=new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xffa63c
 function roadPlane(w,d,mat,x,z,y,ry){
  pushGeo('road'+mat.uuid,mat,new THREE.PlaneGeometry(w,d),x,y||0.012,z,ry||0,-Math.PI/2);}
 
+/* PLAYTEST_FIX_2: longitudinal strips (sidewalk/gutter/curb/bike lane)
+   are segmented between intersections — previously they ran straight
+   through cross streets as brown/green bars cutting the junction. */
+function stripSegs(cross,lo,hi){
+ var cuts=[lo].concat(cross).concat([hi]),out=[];
+ for(var i=0;i<cuts.length-1;i++){
+  var a=cuts[i]+(i>0?roadHalf(cuts[i])+0.4:0);
+  var b=cuts[i+1]-(i<cuts.length-2?roadHalf(cuts[i+1])+0.4:0);
+  if(b-a>2)out.push([a,b]);}
+ return out;}
+function segPlaneV(w,x,y,mat){
+ stripSegs(ROADS.filter(function(o){return o<=120;}),-232,104).forEach(function(sg){
+  roadPlane(w,sg[1]-sg[0],mat,x,(sg[0]+sg[1])/2,y);});}
+function segPlaneH(d,z,y,mat){
+ stripSegs(ROADS,-232,232).forEach(function(sg){
+  roadPlane(sg[1]-sg[0],d,mat,(sg[0]+sg[1])/2,z,y);});}
+function segCurbV(x){
+ stripSegs(ROADS.filter(function(o){return o<=120;}),-232,104).forEach(function(sg){
+  pushGeo('curb',concreteMat,new THREE.BoxGeometry(0.35,0.18,sg[1]-sg[0]),x,0.09,(sg[0]+sg[1])/2);});}
+function segCurbH(z){
+ stripSegs(ROADS,-232,232).forEach(function(sg){
+  pushGeo('curb',concreteMat,new THREE.BoxGeometry(sg[1]-sg[0],0.18,0.35),(sg[0]+sg[1])/2,0.09,z);});}
 ROADS.forEach(function(r){
  var cls=roadClass(r),w=roadWidth(r),half=w/2,walk=roadWalk(r);
  /* carriageway */
@@ -892,14 +916,14 @@ ROADS.forEach(function(r){
   hz.rotation.x=-Math.PI/2;hz.position.set(0,0.012,r);hz.receiveShadow=true;scene.add(hz);}
  /* district-coloured sidewalk bands + curbs, both sides */
  [-1,1].forEach(function(side){
-  roadPlane(walk,336,walkMats[cls],r+side*(half+walk/2),-64,0.024);
+  segPlaneV(walk,r+side*(half+walk/2),0.024,walkMats[cls]);
   /* dark drainage gutter inside the curb = crisp road/sidewalk boundary */
-  roadPlane(0.55,336,gutterMat,r+side*(half-0.28),-64,0.03);
-  pushGeo('curb',concreteMat,new THREE.BoxGeometry(0.35,0.18,336),r+side*(half+0.15),0.09,-64);
+  segPlaneV(0.55,r+side*(half-0.28),0.03,gutterMat);
+  segCurbV(r+side*(half+0.15));
   if(r<=120){
-   roadPlane(470,walk,walkMats[cls],0,r+side*(half+walk/2),0.025);
-   roadPlane(470,0.55,gutterMat,0,r+side*(half-0.28),0.031);
-   pushGeo('curb',concreteMat,new THREE.BoxGeometry(470,0.18,0.35),0,0.09,r+side*(half+0.15));}
+   segPlaneH(walk,r+side*(half+walk/2),0.025,walkMats[cls]);
+   segPlaneH(0.55,r+side*(half-0.28),0.031,gutterMat);
+   segCurbH(r+side*(half+0.15));}
   /* sidewalk expansion joints every 16m, skipping crossings */
   for(var jd=-224;jd<=224;jd+=16){
    if(ROADS.some(function(o){return Math.abs(jd-o)<roadHalf(o)+3;}))continue;
@@ -911,8 +935,26 @@ ROADS.forEach(function(r){
  if(cls==='avenue'||cls==='ring'||cls==='new'){
   var bikeOff=roadLane(r,true);
   [-1,1].forEach(function(side){
-   roadPlane(1.9,336,bikeMat,r+side*bikeOff,-64,0.036);
-   if(r<=120)roadPlane(470,1.9,bikeMat,0,r+side*bikeOff,0.037);
+   segPlaneV(1.9,r+side*bikeOff,0.036,bikeMat);
+   segPlaneV(0.22,r+side*(bikeOff-1.06),0.052,zebraMat); /* white bike-lane borders */
+   segPlaneV(0.22,r+side*(bikeOff+1.06),0.052,zebraMat);
+   if(r<=120){segPlaneH(1.9,r+side*bikeOff,0.037,bikeMat);
+    segPlaneH(0.22,r+side*(bikeOff-1.06),0.052,zebraMat);
+    segPlaneH(0.22,r+side*(bikeOff+1.06),0.052,zebraMat);}
+   /* bicycle glyphs painted in the lane */
+   for(var bg=-196;bg<=196;bg+=28){
+    if(ROADS.some(function(o){return Math.abs(bg-o)<roadHalf(o)+5;}))continue;
+    if(bg<96){[-0.55,0.55].forEach(function(wo){
+      pushGeo('bikeGlyph',zebraMat,new THREE.TorusGeometry(0.3,0.055,6,14),
+       r+side*bikeOff,0.06,bg+wo,0,-Math.PI/2);});
+     pushGeo('bikeGlyph',zebraMat,new THREE.PlaneGeometry(0.14,1.15),
+      r+side*bikeOff,0.06,bg,0,-Math.PI/2);}
+    if(r<=120){[-0.55,0.55].forEach(function(wo){
+      pushGeo('bikeGlyph',zebraMat,new THREE.TorusGeometry(0.3,0.055,6,14),
+       bg+wo,0.06,r+side*bikeOff,0,-Math.PI/2);});
+     pushGeo('bikeGlyph',zebraMat,new THREE.PlaneGeometry(1.15,0.14),
+      bg,0.06,r+side*bikeOff,0,-Math.PI/2);}
+   }
   });
  }
  /* parking bays along district / new streets (painted stalls near curb) */
@@ -1039,10 +1081,10 @@ function poleMatSafe(){return concreteMat;}
 (function(){
  var cuts=[-232].concat(ROADS.filter(function(r){return r<=104;})).concat([104]);
  for(var i=0;i<cuts.length-1;i++)
-  medianSegment(true,cuts[i]+roadHalf(cuts[i])+3.2,cuts[i+1]-roadHalf(cuts[i+1])-3.2);
+  medianSegment(true,cuts[i]+roadHalf(cuts[i])+4.8,cuts[i+1]-roadHalf(cuts[i+1])-4.8);
  var cutsH=[-232].concat(ROADS).concat([232]);
  for(var j=0;j<cutsH.length-1;j++)
-  medianSegment(false,cutsH[j]+roadHalf(cutsH[j])+3.2,cutsH[j+1]-roadHalf(cutsH[j+1])-3.2);
+  medianSegment(false,cutsH[j]+roadHalf(cutsH[j])+4.8,cutsH[j+1]-roadHalf(cutsH[j+1])-4.8);
 })();
 
 /* ===== roundabouts / quảng trường giao lộ ===== */
@@ -1088,6 +1130,11 @@ ROUNDABOUTS.forEach(function(c,ci){
    pushGeo('zebra',zebraMat,new THREE.PlaneGeometry(0.9,1.1),
     cx+off[0]+(off[1]?ti*2.2:0),0.065,cz+off[1]+(off[0]?ti*2.2:0),0.78,-Math.PI/2);
  });
+ for(var rd=0;rd<24;rd++){ /* PLAYTEST_FIX_2: circulating lane dashes */
+  var ra=rd/24*Math.PI*2;
+  if(Math.abs(Math.sin(ra))<0.22||Math.abs(Math.cos(ra))<0.22)continue;
+  pushGeo('dash',dashMat,new THREE.PlaneGeometry(0.3,1.7),
+   cx+Math.cos(ra)*(islandR+2.3),0.06,cz+Math.sin(ra)*(islandR+2.3),-ra,-Math.PI/2);}
  colliders.push({minX:cx-islandR+1.2,maxX:cx+islandR-1.2,minZ:cz-islandR+1.2,maxZ:cz+islandR-1.2});
 });
 
@@ -1180,7 +1227,11 @@ function addShophouse(x,z,ry,w,d,h,opts){
  /* sign board */
  var si=opts.sign!==undefined?opts.sign:irand(0,SIGNS.length-1);
  p=local(0,4.35,d/2+0.32);
- pushGeo('sign'+si,signMats[si],new THREE.BoxGeometry(Math.min(w-0.6,6.4),1.15,0.22),p[0],p[1],p[2],ry);
+ /* PLAYTEST_FIX_2: plain sign box + textured front plane, so the back
+    of the sign no longer shows mirrored lettering */
+ pushGeo('signBack'+si,signBackMats[si],new THREE.BoxGeometry(Math.min(w-0.6,6.4),1.15,0.22),p[0],p[1],p[2],ry);
+ p=local(0,4.35,d/2+0.44);
+ pushGeo('sign'+si,signMats[si],new THREE.PlaneGeometry(Math.min(w-0.6,6.4),1.15),p[0],p[1],p[2],ry);
  /* awning */
  var ai=irand(0,awningMats.length-1);
  p=local(-w/6,3.35,d/2+0.8);
@@ -1215,7 +1266,7 @@ function addShophouse(x,z,ry,w,d,h,opts){
     var sm=irand(0,2);pushGeo('stool'+sm,stoolMats[sm],new THREE.BoxGeometry(0.42,0.44,0.42),sp2[0],sp2[1],sp2[2],ry+rand(-0.25,0.25));}});
   var tp=local(-w/3,0.3,d/2+0.85);
   pushGeo('crate',crateMat,new THREE.BoxGeometry(0.85,0.6,0.85),tp[0],tp[1],tp[2],ry);
-  if(Math.random()<.5)parasolSpots.push({x:tp[0],z:tp[2],ry:rand(0,6.28),s:rand(3.4,4.2)});
+  if(Math.random()<.5&&opts.sign!==0)parasolSpots.push({x:tp[0],z:tp[2],ry:rand(0,6.28),s:rand(2.1,2.7)}); /* PLAYTEST_FIX_2 */
  }
  if(!opts.simple&&Math.random()<.45){var pp=local(w/2-0.55,0.35,d/2+0.65);
   pushGeo('plant',planterMat,new THREE.CylinderGeometry(0.42,0.34,0.7,10),pp[0],pp[1],pp[2],ry);
@@ -1307,7 +1358,7 @@ var PHO=addShophouse(16.5,23.5,-Math.PI/2,8.4,6.2,13.5,{sign:0});
 SHOP_CANDIDATES.forEach(function(shop){
  var central=Math.abs(shop.x)<=96&&shop.z>=-96&&shop.z<=96;
  if(shop.hash>=(central?0.58:0.38))return;
- if(Math.hypot(shop.doorX-11.7,shop.doorZ-23.5)<7)return;
+ if(Math.hypot(shop.doorX-12.55,shop.doorZ-23.5)<7)return;
  if(Math.hypot(shop.doorX+53.2,shop.doorZ+49.5)<7)return;
  if(Math.hypot(shop.doorX+20,shop.doorZ-22.8)<7)return;
  for(var ci=0;ci<colliders.length;ci++){
@@ -1564,12 +1615,12 @@ for(var px3=-226;px3<=226;px3+=12){
 }
 /* street trees + lamps along roads */
 ROADS.forEach(function(r){
- var tOff=roadHalf(r)+roadWalk(r)*0.62,lOff=roadHalf(r)+roadWalk(r)*0.55;
+ var tOff=roadHalf(r)+roadWalk(r)*0.8,lOff=roadHalf(r)+roadWalk(r)*0.72; /* PLAYTEST_FIX_2 */
  for(var d=-176;d<=176;d+=16){
   if(ROADS.some(function(o){return Math.abs(d-o)<roadHalf(o)+6;}))continue;
   if(isRoundabout(r,d)||isRoundabout(d,r))continue;
-  if(d<96&&Math.random()<.8)treeSpots.push({x:r+tOff,z:d+rand(-1,1),s:rand(3.2,4.4),type:irand(0,1)});
-  if(r<=120&&Math.random()<.8)treeSpots.push({x:d+rand(-1,1),z:r-tOff,s:rand(3.2,4.4),type:irand(0,1)});
+  if(d<96&&Math.random()<.8&&!(r===0&&d>8&&d<38))treeSpots.push({x:r+tOff,z:d+rand(-1,1),s:rand(2.8,3.8),type:irand(0,1)});
+  if(r<=120&&Math.random()<.8)treeSpots.push({x:d+rand(-1,1),z:r-tOff,s:rand(2.8,3.8),type:irand(0,1)});
   if(d%32===0){if(d<96)lampSpots.push({x:r-lOff,z:d,ry:Math.PI/2});if(r<=120)lampSpots.push({x:d,z:r+lOff,ry:0});}
  }
 });
@@ -1629,7 +1680,7 @@ if(!SOFTWARE_GL)(IS_MOBILE?[[0,23.5]]
 var trafficLights=[];
 [[40,0],[-40,0],[0,40],[0,-40],[80,40],[-80,-40],[-164,0],[0,-164],[120,-120],[-120,80],[208,-80],[-208,-80],[80,-208],[-80,-208],[208,40],[-208,40],[120,40],[-120,-40]].forEach(function(c){
  var g=new THREE.Group();
- g.position.set(c[0]+roadHalf(c[0])+roadWalk(c[0])*0.55,0,c[1]+roadHalf(c[1])+roadWalk(c[1])*0.55);scene.add(g);
+ g.position.set(c[0]+roadHalf(c[0])+roadWalk(c[0])*0.85,0,c[1]+roadHalf(c[1])+roadWalk(c[1])*0.85);scene.add(g); /* PLAYTEST_FIX_2 */
  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,4.6,8),darkMetalMat);pole.position.y=2.3;pole.castShadow=true;g.add(pole);
  var box=new THREE.Mesh(new THREE.BoxGeometry(0.42,1.15,0.34),new THREE.MeshStandardMaterial({color:0x22242c,roughness:.6}));
  box.position.y=4.5;g.add(box);
@@ -2135,7 +2186,7 @@ function mergeScooterParts(g){
 var scooter=mergeScooterParts(buildScooter(scooterPaint,true));
 scooter.position.set(8.3,0,20.2);scooter.rotation.y=Math.PI; /* facing -z? forward is +z local; rotate to face north(-z) */
 scene.add(scooter);
-var scooterState={x:8.3,z:20.2,heading:Math.PI,speed:0,steer:0,drift:0};
+var scooterState={x:11.2,z:28.4,heading:Math.PI,speed:0,steer:0,drift:0}; /* PLAYTEST_FIX_2: parked on sidewalk, not bike lane */
 /* passenger who rides pillion during the chở khách mission */
 var passengerMesh=(function(){
  var g=new THREE.Group();
@@ -2194,7 +2245,7 @@ function buildWorld(){
 
  /* player character (with the player's chosen look) */
  player=null;rebuildPlayer();
- if(player){player.root.position.set(10.9,0,24.6);player.root.rotation.y=Math.PI/2;}
+ if(player){player.root.position.set(12.1,0,26.9);player.root.rotation.y=Math.PI;}
  /* NPC pedestrians */
  var npcCount=IS_MOBILE?16:38;
  for(var n=0;n<npcCount;n++){
@@ -2233,7 +2284,7 @@ function buildWorld(){
   npcs.push({ch:ch2,state:'stand',ph:rand(0,6),speed:0,along:0,road:0,side:1,vertical:true,dir:1,waitT:0});
   talkNPCs.push({name:def.name,x:def.x,z:def.z,line:def.line,idle:def.idle,ch:ch2});
  });
- [[-24,27],[11.4,28.6],[56,52],[-64,-66]].forEach(function(p,i){
+ [[-24,27],[12.3,17.2],[56,52],[-64,-66]].forEach(function(p,i){
   var gltf4=i%2?MODELS.female:MODELS.male;if(!gltf4)return;
   var ch3=makeCharacter(gltf4,2.45,pick([[1,1,1],[1.06,0.92,0.86],[0.90,0.96,1.08]]));ch3.root.position.set(p[0],0,p[1]);ch3.root.rotation.y=rand(0,6.28);
   scene.add(ch3.root);playAnim(ch3,'idle');
@@ -2344,7 +2395,7 @@ function crashSound(){if(!AC)return;var len=AC.sampleRate*0.25,buf=AC.createBuff
 
 /* ---------- game state ---------- */
 var started=false,finished=false,freeRoam=false;
-var playerPos={x:9.9,z:27.2,heading:Math.PI,speed:0};
+var playerPos={x:12.1,z:26.9,heading:Math.PI,speed:0}; /* PLAYTEST_FIX_2: spawn on east sidewalk */
 var driving=false,money=0,combo=0,comboT=0,deliveries=0,upgradeLevel=0,maxSpeed=28;
 var camYaw=0,camPitch=0.30,camPos=new THREE.Vector3(30,15,48),shake=0;
 var FOODS=['phở bò','bánh mì','cà phê sữa đá','hủ tiếu','trà sữa','cơm tấm'];
@@ -2463,7 +2514,7 @@ function startPickup(){
 }
 function startDeliver(){
  var spot=farShop(58),d=distTo(spot.x,spot.z);
- var time=Math.round(d/7.5)+22,reward=Math.round((120000+d*2600)/10000)*10000;
+ var time=Math.round(d/7.5)+45,reward= /* PLAYTEST_FIX_2 */Math.round((120000+d*2600)/10000)*10000;
  mission={type:'deliver',x:spot.x,z:spot.z,food:mission.food,time:time,reward:reward,name:spot.name};
  setObjective('GIAO HÀNG','Giao '+mission.food+' tới '+spot.name,'Đúng hạn nhận '+fmtMoney(reward)+' + thưởng thời gian thừa');
  marker.position.set(spot.x,0,spot.z);marker.visible=true;
@@ -2480,7 +2531,7 @@ function startPassengerDeliver(){
                 {x:PED.x,z:PED.z+11,name:'PHỐ ĐI BỘ'},
                 {x:44,z:97,name:'CHỢ ĐÊM VEN SÔNG'}]);
  var d=distTo(spot.x,spot.z);
- mission={type:'passDeliver',x:spot.x,z:spot.z,time:Math.round(d/7)+26,reward:260000,name:spot.name};
+ mission={type:'passDeliver',x:spot.x,z:spot.z,time:Math.round(d/7)+42,reward:260000,name:spot.name};
  passengerMesh.visible=true;
  setObjective('CHỞ KHÁCH','Chở khách tới '+spot.name,'Lái êm nhé, đúng hạn nhận '+fmtMoney(mission.reward));
  marker.position.set(spot.x,0,spot.z);marker.visible=true;
@@ -3422,6 +3473,10 @@ addEventListener('keydown',function(e){
  if(e.code==='Space')e.preventDefault();
  if(!started||finished)return;
  if(e.code==='KeyE')interact();
+ if(e.code==='KeyR'){var _h=driving?scooterState.heading:playerPos.heading;
+  camYaw=_h+Math.PI;camPitch=driving?0.22:0.26; /* PLAYTEST_FIX_2: reset camera */
+  var _t=driving?scooterState:playerPos;
+  camPos.set(_t.x+Math.sin(camYaw)*7,3.4,_t.z+Math.cos(camYaw)*7);}
  if(e.code==='KeyF')horn();
  if(e.code==='KeyB')buyUpgrade();
  if(e.code==='KeyQ'){if(shopPanelOpen)closeShopPanel();else openShopPanel();}
@@ -3437,10 +3492,13 @@ addEventListener('pointermove',function(e){
   lastPX=e.clientX;lastPY=e.clientY;return;
  }
  camYaw-=(e.clientX-lastPX)*0.0052;
- camPitch=clamp(camPitch+(e.clientY-lastPY)*0.004,0.06,0.85);
+ camPitch=clamp(camPitch+(e.clientY-lastPY)*0.004,0.08,0.62); /* PLAYTEST_FIX_2 */
  lastPX=e.clientX;lastPY=e.clientY;
 });
 addEventListener('pointerup',function(){dragging=false;});
+renderer.domElement.addEventListener('dblclick',function(){ /* PLAYTEST_FIX_2 */
+ var _h=driving?scooterState.heading:playerPos.heading;
+ camYaw=_h+Math.PI;camPitch=driving?0.22:0.26;});
 addEventListener('pointercancel',function(){dragging=false;});
 
 /* joystick */
@@ -3527,9 +3585,11 @@ function collide(pos,radius){
    if(m===left)pos.x=c.minX-radius;else if(m===right)pos.x=c.maxX+radius;
    else if(m===top)pos.z=c.minZ-radius;else pos.z=c.maxZ+radius;}
  }
- pos.x=clamp(pos.x,-230,230);
- if(Math.abs(pos.x)<5.2)pos.z=clamp(pos.z,-230,112);
- else pos.z=clamp(pos.z,-230,101);
+ if(!(typeof lc!=='undefined'&&lc&&lc.inside&&pos===playerPos)){ /* PLAYTEST_FIX_2 */
+  pos.x=clamp(pos.x,-230,230);
+  if(Math.abs(pos.x)<5.2)pos.z=clamp(pos.z,-230,112);
+  else pos.z=clamp(pos.z,-230,101);
+ }
  return hit;
 }
 
@@ -3686,7 +3746,7 @@ function drawMinimap(t){
  /* scooter */
  mm.fillStyle='#ff8a3c';mm.beginPath();mm.arc(X(scooterState.x),Y(scooterState.z),3.5,0,7);mm.fill();
  /* player arrow */
- var pp=driving?scooterState:playerPos,h=driving?scooterState.heading:playerPos.heading;
+ var pp=driving?scooterState:((typeof lc!=='undefined'&&lc&&lc.inside&&lc.returnPos)?lc.returnPos:playerPos),h=driving?scooterState.heading:playerPos.heading; /* PLAYTEST_FIX_2 */
  mm.save();mm.translate(X(pp.x),Y(pp.z));mm.rotate(Math.atan2(Math.sin(h),-Math.cos(h))+Math.PI);
  mm.fillStyle='#ffffff';mm.beginPath();mm.moveTo(0,-8);mm.lineTo(5,6);mm.lineTo(0,3);mm.lineTo(-5,6);mm.closePath();mm.fill();
  mm.restore();
@@ -3796,10 +3856,10 @@ function startGame(){
  el('startScreen').style.display='none';
  el('hud').style.display='block';
  if(IS_TOUCH)el('touch').style.display='block';
- camYaw=0;camPitch=0.30;
+ camYaw=0.45;camPitch=0.24;camPos.set(8.2,3.6,32.6);
  refreshSideQuest();
  startPickup();
- banner('CHIỀU NAY Ở PHỐ','Nhận đơn phở đầu tiên — xe máy ngay trước mặt',3400);
+ banner('CHIỀU NAY Ở PHỐ','Quán phở Bà Tư ngay trước mặt — xe máy đậu trên vỉa hè sau lưng',3400);
 }
 el('startBtn').addEventListener('click',startGame);
 el('creatorDone').addEventListener('click',function(){
@@ -3818,8 +3878,8 @@ el('againBtn').addEventListener('click',function(){
  sideStage=0;sideActive=false;sideCount=0;passengerMesh.visible=false;resetShop();
  el('speedo').style.display='none';el('btnBrake').style.display='none';el('btnAct').textContent='LÊN XE';
  scooterPaint.color.setHex(0xc62f22);
- playerPos={x:1.8,z:26.6,heading:Math.PI,speed:0};
- scooterState={x:2.6,z:23.5,heading:Math.PI,speed:0,steer:0,drift:0};
+ playerPos={x:12.1,z:26.9,heading:Math.PI,speed:0};
+ scooterState={x:11.2,z:28.4,heading:Math.PI,speed:0,steer:0,drift:0};
  collectibles.forEach(function(c){c.taken=false;c.mesh.visible=true;});
  el('endScreen').style.display='none';el('hud').style.display='block';
  if(IS_TOUCH)el('touch').style.display='block';
@@ -4023,13 +4083,43 @@ function animate(){
   camera.lookAt(0,3.2,-12);
   camPos.copy(camera.position);
  }else{
-  var dist=driving?10:6.5,height=driving?3.2:2.2;
+  var dist=driving?11:6.5,height=driving?3.6:2.2;
+  if(driving&&!dragging&&Math.abs(scooterState.speed)>4)
+   camPitch=lerp(camPitch,0.22,1-Math.exp(-dt*2)); /* PLAYTEST_FIX_2: driving angle */
   var backX=Math.sin(camYaw)*Math.cos(camPitch),backZ=Math.cos(camYaw)*Math.cos(camPitch);
   var desired=new THREE.Vector3(
    target.x+backX*dist,
    height+Math.sin(camPitch)*dist,
    target.z+backZ*dist);
-  camPos.lerp(desired,1-Math.exp(-dt*(driving?5.5:7)));
+  /* PLAYTEST_FIX_2: camera collision — pull in before building AABBs and
+     tree canopies so signs/awnings/facades never swallow the screen */
+  (function(){
+   var ax=target.x,az=target.z,bx=desired.x,bz=desired.z;
+   var dx=bx-ax,dz=bz-az,bestT=1;
+   for(var ci=0;ci<colliders.length;ci++){var c=colliders[ci];
+    if(c.maxX-c.minX<3&&c.maxZ-c.minZ<3)continue; /* skip low props */
+    if(Math.max(c.minX-bx,bx-c.maxX,0)>dist+2)continue;
+    if(Math.max(c.minZ-bz,bz-c.maxZ,0)>dist+2)continue;
+    var t0=0,t1=1,ok=true;
+    if(Math.abs(dx)<1e-6){if(ax<c.minX-0.3||ax>c.maxX+0.3)ok=false;}
+    else{var ta=(c.minX-0.3-ax)/dx,tb=(c.maxX+0.3-ax)/dx;
+     t0=Math.max(t0,Math.min(ta,tb));t1=Math.min(t1,Math.max(ta,tb));}
+    if(ok){if(Math.abs(dz)<1e-6){if(az<c.minZ-0.3||az>c.maxZ+0.3)ok=false;}
+     else{var tc=(c.minZ-0.3-az)/dz,td=(c.maxZ+0.3-az)/dz;
+      t0=Math.max(t0,Math.min(tc,td));t1=Math.min(t1,Math.max(tc,td));}}
+    if(ok&&t0<t1&&t0>0.12&&t0<bestT)bestT=t0;
+   }
+   if(typeof treeSpots!=='undefined')for(var ti=0;ti<treeSpots.length;ti++){
+    var tr=treeSpots[ti],rx=tr.x-ax,rz=tr.z-az;
+    var tt=(rx*dx+rz*dz)/Math.max(0.01,dx*dx+dz*dz);
+    if(tt<0.15||tt>1)continue;
+    var px=ax+dx*tt-tr.x,pz=az+dz*tt-tr.z;
+    if(px*px+pz*pz<2.6&&tt<bestT)bestT=Math.max(0.15,tt-0.12);
+   }
+   if(bestT<1){desired.x=ax+dx*bestT*0.94;desired.z=az+dz*bestT*0.94;
+    desired.y=Math.max(desired.y,2.6);}
+  })();
+  camPos.lerp(desired,1-Math.exp(-dt*(driving?5.5:9)));
   camera.position.copy(camPos);
   if(shake>0.01){camera.position.x+=rand(-1,1)*shake*0.22;
    camera.position.y+=rand(-1,1)*shake*0.16;shake*=Math.exp(-dt*5);}
@@ -4089,7 +4179,8 @@ function animate(){
    if(Math.abs(scooterState.speed)<3)
     promptTxt=IS_TOUCH?'Bấm <b>XUỐNG XE</b> để đi bộ':'Bấm <b>E</b> xuống xe · <b>B</b> nâng cấp · <b>F</b> còi';
   }
-  else el('btnAct').textContent='LÊN XE';
+  else el('btnAct').textContent='ĐI BỘ'; /* PLAYTEST_FIX_2 */
+  el('btnHorn').style.display=driving?'flex':'none';
   if(promptTxt){if(prompt.innerHTML!==promptTxt)prompt.innerHTML=promptTxt;prompt.style.display='block';}
   else prompt.style.display='none';
   /* direction arrow */
@@ -4388,8 +4479,8 @@ function mpChatLine(name,text,self){
   'font:600 13px "Segoe UI",Arial,sans-serif;align-self:flex-start;max-width:100%;word-break:break-word';
  d.textContent=(self?'Bạn':name)+': '+text;
  box.appendChild(d);
- while(box.children.length>5)box.removeChild(box.firstChild);
- setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},9000);
+ while(box.children.length>6)box.removeChild(box.firstChild);
+ setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},25000); /* PLAYTEST_FIX_2: history stays readable */
 }
 function mpSubmitChat(){ /* CHAT_FIX */
  var inp=el('mpInput'),text=inp.value.trim();
@@ -4808,7 +4899,7 @@ var LC_ROOM_DEFS=[
   door:{x:-20,z:22.8},female:true,wall:0xf6ead2,floor:0x9c7a52},
  {id:'pho',name:'Quán Phở Bà Tư',cx:20,cz:-179,color:0xc62f22,css:'#c62f22',
   owner:'Bà Tư bán phở',item:'tô phở bò',price:45000,unlock:0,
-  door:{x:11.7,z:23.5},female:true,wall:0xf7e8ce,floor:0xa8763e},
+  door:{x:12.55,z:23.5},female:true /* PLAYTEST_FIX_2: marker hugs facade */,wall:0xf7e8ce,floor:0xa8763e},
  {id:'own',name:'Quán của bạn',cx:60,cz:-179,color:0x2456a8,css:'#2456a8',
   owner:null,item:null,price:0,unlock:0,door:null,female:false,wall:0xeef0e2,floor:0x8a6a4a},
  {id:'remote',name:'Quán người chơi',cx:100,cz:-179,color:0x7a2c6e,css:'#7a2c6e',
@@ -4830,6 +4921,11 @@ var LC_ROOM_DEFS=[
  {id:'gen_services',name:'Dịch vụ',cx:-140,cz:-179,color:0x1e8c4f,css:'#1e8c4f',genericTemplate:true,type:'services',
   owner:'Anh Tuấn',item:'gói dịch vụ',price:80000,unlock:0,door:null,female:false,wall:0xe6f2ea,floor:0x7a8a7a}
 ];
+/* PLAYTEST_FIX_2: interior rooms live on an empty lot far north of the
+   city (portal entry/exit via returnPos). Previously cz=-179/-205 sat
+   inside city blocks, so trees/fences/facades poked through the rooms
+   and the interior camera saw a brown wall of city geometry. */
+LC_ROOM_DEFS.forEach(function(d,i){d.cx=-165+i*30;d.cz=-300;});
 function lcBuildRoom(def){
  var g=new THREE.Group();scene.add(g);
  var W=14,D=10,H=3.6,cx=def.cx,cz=def.cz;
@@ -4950,7 +5046,7 @@ function lcBuildRoom(def){
  colliders.push({minX:cx+2.85,maxX:cx+4.35,minZ:cz-4.75,maxZ:cz-3.75});
  var room={def:def,group:g,sign:sign,menu:menu,roof:roof,roofMat:roofMat,
   frontMats:[frontL.material,frontR.material],seats:seats,ownerCh:null,ownerSpawned:false,
-  counter:{x:cx-2.6,z:cz-2.1},doorIn:{x:cx,z:cz+D/2-2.3},doorOut:{x:cx,z:cz+D/2+2.2},light:light}; /* INTERIOR_CAM_FIX */
+  counter:{x:cx-2.6,z:cz-2.1},doorIn:{x:cx,z:cz+D/2-2.8},doorOut:{x:cx,z:cz+D/2+2.2},light:light}; /* INTERIOR_CAM_FIX */
  frontL.material=frontL.material.clone();frontR.material=frontR.material.clone();
  frontL.material.transparent=true;frontR.material.transparent=true;
  awn.material=awn.material.clone();awn.material.transparent=true;
@@ -5001,12 +5097,12 @@ function lcRoom(id){for(var i=0;i<lc.rooms.length;i++)if(lc.rooms[i].def.id===id
 /* door markers in the city (portal doors at NPC shops / own shop / remote shop) */
 function lcDoorMarker(label){
  var g=new THREE.Group();
- var ring=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.09,10,32),
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.08,10,32), /* PLAYTEST_FIX_2: slimmer door marker */
   lcMat(0xffc46b,0.4,{emissive:0xff8a3c,emissiveIntensity:1.6}));
  ring.rotation.x=Math.PI/2;ring.position.y=0.12;g.add(ring);
- lcCyl(g,0.05,0.05,2.3,lcMat(0x5f4630,0.85),0,1.15,0,8);
- var s=lcSignMesh(label,'BẤM E VÀO QUÁN','#8c3a10',2.5,0.72);
- s.mesh.position.y=2.45;g.add(s.mesh);
+ lcCyl(g,0.045,0.045,1.9,lcMat(0x5f4630,0.85),0,0.95,0,8);
+ var s=lcSignMesh(label,'BẤM E VÀO QUÁN','#8c3a10',1.9,0.55);
+ s.mesh.position.y=2.1;g.add(s.mesh);
  g.visible=false;scene.add(g);
  return {group:g,sign:s,x:0,z:0,roomId:null,label:label};
 }
@@ -5033,10 +5129,15 @@ function lcEnterRoom(room,fromDoor){
                       :{x:room.doorOut.x,z:room.doorOut.z,heading:Math.PI};
  lc.inside=room;lc.sitting=null;
  playerPos.x=room.doorIn.x;playerPos.z=room.doorIn.z;playerPos.heading=Math.PI;playerPos.speed=0;
- camYaw=0;camPitch=0.32;
- camPos.set(room.doorIn.x,3.12,room.doorIn.z+1.65); /* INTERIOR_CAM_FIX: snap inside, no sweep through awning */
- room.roofMat.opacity=0.16;
- room.frontMats.forEach(function(m){m.opacity=0.25;});
+ camYaw=0;camPitch=0.30;
+ /* PLAYTEST_FIX_2: snap to a diagonal interior vantage so the first
+    frame already shows player + counter + owner + tables */
+ camPos.set(room.def.cx+2.4,3.3,room.def.cz+4.55);
+ camera.position.copy(camPos);
+ camera.lookAt(room.def.cx-1.2,1.0,room.def.cz-1.2);
+ window.__laiberInside=true;
+ room.roofMat.opacity=0.05;
+ room.frontMats.forEach(function(m){m.opacity=0.08;});
  banner(def.name.toUpperCase(),def.genericTemplate&&['fashion','phone','books','services'].indexOf(def.type)>=0
    ?'Vào trong rồi — xem hàng, lại quầy mua, nói chuyện chủ quán. Ra cửa bấm E.'
    :'Vào trong rồi — lại quầy gọi món, ngồi bàn, nói chuyện chủ quán. Ra cửa bấm E.',3400);
@@ -5052,10 +5153,11 @@ function lcExitRoom(){
  var room=lc.inside;
  room.roofMat.opacity=1;
  room.frontMats.forEach(function(m){m.opacity=1;});
- lc.inside=null;lc.sitting=null;
+ lc.inside=null;lc.sitting=null;window.__laiberInside=false;
  if(lc.returnPos){playerPos.x=lc.returnPos.x;playerPos.z=lc.returnPos.z;
   playerPos.heading=lc.returnPos.heading||Math.PI;}
- playerPos.speed=0;camYaw=playerPos.heading+Math.PI;
+ playerPos.speed=0;camYaw=playerPos.heading+Math.PI;camPitch=0.26;
+ camPos.set(playerPos.x+Math.sin(camYaw)*6.5,3.4,playerPos.z+Math.cos(camYaw)*6.5);
  toast('Đã ra khỏi '+room.def.name,1800);
 }
 var LC_SIGN_INFO=[
@@ -5562,12 +5664,7 @@ function lcFrame(dt,t){
     }
    }
   }else if(lc.inside&&playerPos.z>lc.inside.def.cz+6.2){
-   var rm1=lc.inside;
-   if(rm1.def.genericTemplate&&lc.returnPos){lcExitRoom();}
-   else{
-    lc.inside=null;lc.sitting=null;
-    rm1.roofMat.opacity=1;rm1.frontMats.forEach(function(m){m.opacity=1;});
-   }
+   lcExitRoom(); /* PLAYTEST_FIX_2: rooms are off-map, always portal out */
   }
   lcPhysics(dt);
   lc.pollT-=dt;
@@ -5575,14 +5672,16 @@ function lcFrame(dt,t){
   /* interior camera: closer + higher, roof/front wall already faded */
   if(lc.inside&&!creatorOpen){
    var room=lc.inside;
-   var dist=lc.sitting?3.2:4.3;
+   var dist=lc.sitting?3.2:4.8;
    var desired=new THREE.Vector3(
-    clamp(playerPos.x+Math.sin(camYaw)*dist,room.def.cx-6.0,room.def.cx+6.0),
-    3.12,
-    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.3,room.def.cz+4.45)); /* INTERIOR_CAM_FIX: stay inside room */
+    clamp(playerPos.x+Math.sin(camYaw)*dist+1.4,room.def.cx-6.2,room.def.cx+6.2),
+    3.3,
+    clamp(playerPos.z+Math.cos(camYaw)*dist,room.def.cz-4.4,room.def.cz+4.55)); /* PLAYTEST_FIX_2 */
    camPos.lerp(desired,1-Math.exp(-dt*8));
    camera.position.copy(camPos);
-   camera.lookAt(playerPos.x,1.35,playerPos.z);
+   if(Math.hypot(playerPos.x-room.doorIn.x,playerPos.z-room.doorIn.z)<3.2)
+    camera.lookAt(room.def.cx-1.2,1.0,room.def.cz-1.2);
+   else camera.lookAt(playerPos.x,1.3,playerPos.z);
   }
   /* contextual prompt for expansion interactions */
   if(started&&!finished&&!dialogueOpen&&!shopPanelOpen){
@@ -5630,8 +5729,9 @@ var lc2={start:Date.now(),hour:16.2,danceUntil:0,goalCd:0,lastBallZ:52,
  onboardRewarded:!!lc.flags.onboardDone,decor:0,tick:0};
 ['decor1','decor2','decor3'].forEach(function(k,i){if(lc.flags[k])lc2.decor=i+1;});
 function lc2Hour(){
- /* 6 real minutes = 16:00 -> 22:00 sunset loop, then a new afternoon */
- return 16+((Date.now()-lc2.start)/60000)%6;
+ /* PLAYTEST_FIX_2: slow bright afternoon 15:30 -> 21:42 over ~12.4
+    real minutes, so the sky stays golden instead of plunging to night */
+ return 15.5+((Date.now()-lc2.start)/120000)%6.2;
 }
 function lc2ClockText(){
  var h=lc2.hour,hh=Math.floor(h),mm=Math.floor((h-hh)*60);
@@ -5655,8 +5755,8 @@ lcBeacon.visible=false;scene.add(lcBeacon);
 function lcStoryTarget(){
  if(lc.story.done)return null;
  var ch=lc.story.chapter,st=lc.story.step;
- if(ch===0&&st===0)return{x:4.7,z:20.6};
- if(ch===0&&st===3)return{x:6.6,z:12};
+ if(ch===0&&st===0)return{x:11.3,z:20.4}; /* PLAYTEST_FIX_2: beacon at Bà Tư on sidewalk */
+ if(ch===0&&st===3)return{x:12.1,z:12};
  if(ch===1&&st===0&&lc.ownDoor.group.visible)return{x:lc.ownDoor.x,z:lc.ownDoor.z};
  if(ch===2&&st===0)return{x:-53.2,z:-49.5};
  if(ch===4&&st===0)return{x:-20,z:22.8};
@@ -5718,7 +5818,7 @@ addEventListener('keydown',function(e){
 /* --- decorate own interior (Animal Crossing style) --- */
 var lcDecorGroup=new THREE.Group();scene.add(lcDecorGroup);
 (function(){
- var cx=60,cz=-179;
+ var cx=-75,cz=-300; /* PLAYTEST_FIX_2: own-room decor follows the room */
  /* level 1: fairy lights */
  var l1=new THREE.Group();
  for(var i=0;i<11;i++){
@@ -5767,7 +5867,7 @@ function lcDecorate(){
 /* --- fast travel (Genshin teleport points), small fee, brings the bike --- */
 var lcTravelUI=lcMakePanel('travelUI','🌀 Điểm dịch chuyển');
 var LC_TRAVEL=[
- {name:'Phố chính · Quán Phở Bà Tư',x:9.9,z:27},
+ {name:'Phố chính · Quán Phở Bà Tư',x:12.1,z:26.9},
  {name:'Chợ Trung Tâm',x:-20,z:26},
  {name:'Công viên Hồ Sen',x:60,z:47},
  {name:'Phố đi bộ',x:-60,z:-47},
@@ -5837,9 +5937,9 @@ lcBuyMeal=function(room){
 };
 /* --- NPC daily schedule: neighbours move by in-game hour --- */
 var LC_SCHEDULE=[
- {name:'Cô Lan',spots:[{until:18,x:24.5,z:-13.5},{until:22,x:-53,z:-45}]},
+ {name:'Cô Lan',spots:[{until:18,x:11.4,z:-13.5},{until:22,x:-53,z:-45}]}, /* PLAYTEST_FIX_2 */
  {name:'Anh Tuấn bến sông',spots:[{until:18.5,x:3.2,z:100.5},{until:22,x:-16,z:25}]},
- {name:'Chú Ba sửa xe',spots:[{until:19,x:-4.7,z:26.5},{until:22,x:10,z:16}]}];
+ {name:'Chú Ba sửa xe',spots:[{until:19,x:-11.3,z:26.5},{until:22,x:12.2,z:16}]}];
 function lcScheduleNPCs(){
  LC_SCHEDULE.forEach(function(sch){
   var npc=null;
@@ -5859,11 +5959,13 @@ function lcScheduleNPCs(){
 /* --- daily login reward (once per real day, tracked in history) --- */
 function lcDailyReward(){
  if(!started)return;
+ if(!lc2._giftAt){lc2._giftAt=Date.now()+7000;return;} /* PLAYTEST_FIX_2 */
+ if(Date.now()<lc2._giftAt)return;
  var today=new Date().toLocaleDateString('vi-VN');
  var got=lc.history.some(function(h){return h.kind==='daily'&&h.text.indexOf(today)>=0;});
  if(got)return;
  money+=50000;
- banner('🎁 QUÀ ĐĂNG NHẬP HẰNG NGÀY +50.000₫','Chào buổi chiều mới ở Laibercity! Mai vào lại nhận tiếp nhé.',4200);
+ toast('🎁 Quà đăng nhập hằng ngày +50.000₫ — mai vào lại nhận tiếp nhé!',4200);
  coinSound();
  lcLog('daily','Nhận quà đăng nhập hằng ngày '+today+' · +50.000₫');
  if(account.username)saveNow(true);
@@ -5877,7 +5979,7 @@ setInterval(function(){
  lcTravelBtn.style.display=show?'block':'none';
  if(!show){lcStoryChip.style.display='none';lcOnboard.style.display='none';lcBeacon.visible=false;return;}
  /* day cycle lighting: warm sunset -> deeper dusk, never too dark */
- var dusk=clamp((lc2.hour-16)/6,0,1);
+ var dusk=clamp((lc2.hour-16.5)/5.2,0,1);
  sun.intensity=3.65-dusk*0.55; /* BRIGHT_SKY: dusk stays golden, never murky */
  renderer.toneMappingExposure=1.16-dusk*0.06;
  scene.fog.color.setHSL(0.06-dusk*0.02,0.48,0.62-dusk*0.07);
@@ -6012,7 +6114,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  }
  function frame(t){
   raf=requestAnimationFrame(frame);
-  if(document.hidden)return;
+  if(document.hidden||window.__laiberInside){x.clearRect(0,0,W,H);return;} /* PLAYTEST_FIX_2: no snow indoors */
   var dt=Math.min(.05,(t-last)/1000||.016); last=t;
   x.clearRect(0,0,W,H); x.fillStyle='#fff';
   for(var i=0;i<flakes.length;i++){var f=flakes[i];
@@ -6101,6 +6203,19 @@ body.menuOpen #lcMenuPanel{display:grid}
 <style id="lcChatFix">
 /* CHAT_FIX: chat bar always visible in game, never collapsed away */
 #mpChat{z-index:48!important;pointer-events:auto!important}
+/* PLAYTEST_FIX_2: chat contrast + history, minimap fully on screen,
+   joystick clear of the minimap */
+#mpMsgs:not(:empty){display:flex!important;max-height:150px!important}
+#mpMsgs div{background:rgba(10,8,16,.78)!important;color:#ffffff!important;
+ text-shadow:0 1px 2px #000;border:1px solid rgba(255,210,160,.35)}
+#mpInput{background:rgba(12,10,20,.9)!important;color:#ffffff!important}
+#mpInput::placeholder{color:#e8d5b0!important;opacity:1}
+#minimapWrap{bottom:calc(16px + var(--bottom-padding,0px))!important}
+@media (min-width:641px){
+ #joy{left:148px!important;bottom:calc(16px + var(--bottom-padding,0px))!important}
+ #north{bottom:calc(144px + var(--bottom-padding,0px))!important}
+ #mpChat{left:268px!important}
+}
 #mpChat.chatClosed{display:flex!important}
 #mpInput{pointer-events:auto!important}
 @media (min-width:641px){
